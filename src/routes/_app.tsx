@@ -1,23 +1,30 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { useSyncRoles } from "@/features/auth";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { useAuthStore } from "@/shared/stores/auth-store";
 
 import { CommandMenu } from "./-components/command-menu/CommandMenu";
 import { CommandMenuProvider } from "./-components/command-menu/provider";
 import { Header } from "./-components/header/Header";
+import { MobileNav } from "./-components/sidebar/MobileNav";
 import { Sidebar } from "./-components/sidebar/Sidebar";
 
 const AppLayout = () => {
   useSyncRoles();
 
+  const [navOpen, setNavOpen] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
   return (
     <CommandMenuProvider>
-      <div className={cn("flex h-screen overflow-hidden")}>
+      <div className={cn("flex h-dvh overflow-hidden")}>
         <Sidebar />
+        <MobileNav open={navOpen && !isDesktop} onOpenChange={setNavOpen} />
         <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden")}>
-          <Header />
+          <Header onOpenNav={() => setNavOpen(true)} />
           <main
             className={cn("flex flex-col flex-1 overflow-hidden p-pad")}
             style={{

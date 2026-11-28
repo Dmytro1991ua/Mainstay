@@ -7,38 +7,18 @@ import { BrandLogo } from "@/shared/ui/brand-logo";
 
 import { useSidebar } from "./use-sidebar";
 
-export const Sidebar = () => {
-  const { collapsed, toggleSidebar, visibleItems, user, displayName, initials, logout } =
-    useSidebar();
+type SidebarContentProps = {
+  collapsed: boolean;
+  /** Called after a link is followed, so the mobile drawer can close itself. */
+  onNavigate?: () => void;
+};
+
+/** The logo, links and account button, shared by the desktop sidebar and the mobile drawer. */
+export const SidebarContent = ({ collapsed, onNavigate }: SidebarContentProps) => {
+  const { visibleItems, user, displayName, initials, logout } = useSidebar();
 
   return (
-    <aside
-      className={cn(
-        "relative z-10 flex h-screen shrink-0 flex-col",
-        "border-r border-border bg-panel",
-        "transition-[width] duration-300 ease-in-out",
-      )}
-      style={{ width: collapsed ? 64 : 220 }}
-    >
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className={cn(
-          "absolute -right-3.25 top-11 z-50",
-          "flex h-6.5 w-6.5 items-center justify-center rounded-full",
-          "border border-border bg-panel text-text-3 shadow-sm",
-          "transition-colors hover:border-border-2 hover:text-text",
-        )}
-      >
-        <ChevronLeft
-          className={cn(
-            "h-3.5 w-3.5 transition-transform duration-300 ease-in-out",
-            collapsed && "rotate-180",
-          )}
-        />
-      </button>
-
+    <>
       <div
         className={cn(
           "flex h-14.25 shrink-0 items-center overflow-x-hidden border-b border-border pl-3.5",
@@ -53,6 +33,7 @@ export const Sidebar = () => {
             key={to}
             to={to}
             title={collapsed ? label : undefined}
+            onClick={onNavigate}
             className={cn(
               "flex items-center overflow-hidden rounded-lg py-2 text-sm font-medium text-text-2",
               "transition-colors hover:bg-panel-2 hover:text-text",
@@ -111,6 +92,43 @@ export const Sidebar = () => {
           />
         </button>
       </div>
+    </>
+  );
+};
+
+/** Desktop sidebar. Below `lg` the navigation lives in the MobileNav drawer instead. */
+export const Sidebar = () => {
+  const { collapsed, toggleSidebar } = useSidebar();
+
+  return (
+    <aside
+      className={cn(
+        "relative z-10 hidden h-dvh shrink-0 flex-col lg:flex",
+        "border-r border-border bg-panel",
+        "transition-[width] duration-300 ease-in-out",
+      )}
+      style={{ width: collapsed ? 64 : 220 }}
+    >
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className={cn(
+          "absolute -right-3.25 top-11 z-50",
+          "flex h-6.5 w-6.5 items-center justify-center rounded-full",
+          "border border-border bg-panel text-text-3 shadow-sm",
+          "transition-colors hover:border-border-2 hover:text-text",
+        )}
+      >
+        <ChevronLeft
+          className={cn(
+            "h-3.5 w-3.5 transition-transform duration-300 ease-in-out",
+            collapsed && "rotate-180",
+          )}
+        />
+      </button>
+
+      <SidebarContent collapsed={collapsed} />
     </aside>
   );
 };

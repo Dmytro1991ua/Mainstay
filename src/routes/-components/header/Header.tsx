@@ -1,3 +1,5 @@
+import { Menu } from "lucide-react";
+
 import { cn } from "@/shared/lib/utils";
 import { ThemeToggleCycle } from "@/shared/ui/theme-toggle-cycle";
 
@@ -6,15 +8,32 @@ import { HeaderSearch } from "./HeaderSearch";
 import { NotificationBell } from "./NotificationBell";
 import { UserMenu } from "./UserMenu";
 
-export const Header = () => {
+type HeaderProps = {
+  /** Opens the navigation drawer; the button only shows below `lg`, where the sidebar is hidden. */
+  onOpenNav: () => void;
+};
+
+export const Header = ({ onOpenNav }: HeaderProps) => {
   return (
     <header
       className={cn(
-        "flex h-14.25 shrink-0 items-center gap-3 border-b border-border bg-panel px-pad",
+        "flex h-14.25 shrink-0 items-center gap-2 border-b border-border bg-panel px-pad sm:gap-3",
       )}
     >
+      <button
+        type="button"
+        onClick={onOpenNav}
+        aria-label="Open navigation"
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
+          "border border-border-2 bg-panel text-text-2",
+          "transition-colors hover:bg-panel-2 hover:text-text",
+        )}
+      >
+        <Menu className="size-4.5" />
+      </button>
       <Breadcrumbs />
-      <div className={cn("flex flex-1 justify-center")}>
+      <div className={cn("flex flex-1 justify-end sm:justify-center")}>
         <HeaderSearch />
       </div>
       <ThemeToggleCycle />
