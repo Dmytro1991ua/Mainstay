@@ -54,7 +54,7 @@ export const FormField = ({
       };
 
   return (
-    <div className="relative flex flex-col gap-1.5 pb-4">
+    <div className="relative flex flex-col gap-1.5 pb-5">
       <Label htmlFor={id} className={cn(errorMessage && "text-red")}>
         {label}
       </Label>
