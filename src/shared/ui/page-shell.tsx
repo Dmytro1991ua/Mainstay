@@ -36,7 +36,7 @@ export const PageShell = ({
     {alert}
     {toolbar}
     {variant === "card" ? (
-      <div className="flex flex-col flex-1 min-h-0 overflow-hidden rounded-xl border border-border bg-panel p-6 shadow-card">
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden rounded-xl border border-border bg-panel p-4 shadow-card sm:p-6">
         {children}
       </div>
     ) : (

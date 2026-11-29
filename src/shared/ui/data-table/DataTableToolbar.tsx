@@ -40,7 +40,7 @@ export const DataTableToolbar = <TData,>({
   hideSearch = false,
 }: DataTableToolbarProps<TData>) => {
   return (
-    <div className="flex items-center gap-3 pb-3">
+    <div className="flex flex-wrap items-center gap-2 pb-3 sm:gap-3">
       {filterConfig && filterConfig.length > 0 && (
         <DataTableFilters
           filterConfig={filterConfig}
@@ -50,7 +50,8 @@ export const DataTableToolbar = <TData,>({
         />
       )}
       {!hideSearch && (
-        <div className="relative flex-1">
+        // On phones the search takes its own row below the buttons.
+        <div className="relative order-last w-full sm:order-none sm:w-auto sm:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-3" />
           <Input
             value={search}
@@ -61,7 +62,7 @@ export const DataTableToolbar = <TData,>({
           />
         </div>
       )}
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:ml-0">
         {actions}
         {enableColumnVisibility && <ColumnVisibilityMenu table={table} disabled={disabled} />}
         {exportFilename && (
