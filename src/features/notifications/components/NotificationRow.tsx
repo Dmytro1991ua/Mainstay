@@ -62,7 +62,7 @@ export const NotificationRow = ({ notification, onMarkRead, onDelete }: Props) =
         <button
           type="button"
           onClick={handleDelete}
-          className="invisible flex size-6 items-center justify-center rounded-md text-text-3 transition-colors hover:bg-red-soft hover:text-red group-hover:visible"
+          className="invisible flex size-6 items-center justify-center rounded-md text-text-3 transition-colors group-hover:visible pointer-coarse:visible hover:bg-red-soft hover:text-red"
         >
           <Trash2 className="size-3.5" />
           <span className="sr-only">Delete notification</span>

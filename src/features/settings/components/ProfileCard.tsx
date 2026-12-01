@@ -28,12 +28,12 @@ export const ProfileCard = () => {
             await uploadAvatar.mutateAsync(file);
           }}
         />
-        <div>
-          <div className="text-[15px] font-semibold">{displayName}</div>
-          <div className="text-[13px] text-text-2">{user.email}</div>
+        <div className="min-w-0">
+          <div className="truncate text-[15px] font-semibold">{displayName}</div>
+          <div className="truncate text-[13px] text-text-2">{user.email}</div>
         </div>
         <div className="flex-1" />
-        <span className="rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[12px] font-semibold text-accent">
+        <span className="shrink-0 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[12px] font-semibold text-accent">
           {ROLE_LABEL[role] ?? role}
         </span>
       </div>

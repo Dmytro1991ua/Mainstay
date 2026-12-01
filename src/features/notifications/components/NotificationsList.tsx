@@ -77,14 +77,14 @@ export const NotificationsList = () => {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex gap-0.5 rounded-[10px] border border-border-2 bg-panel p-1">
+        <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] border border-border-2 bg-panel p-1">
           {FILTER_TABS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
               onClick={() => setActiveTab(key)}
               className={cn(
-                "rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                "shrink-0 rounded-[7px] px-3 py-1.5 text-[12.5px] whitespace-nowrap font-medium transition-colors",
                 activeTab === key
                   ? "bg-accent text-white shadow-sm"
                   : "text-text-2 hover:bg-panel-2 hover:text-text",
