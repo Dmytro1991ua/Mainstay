@@ -35,7 +35,7 @@ export const MeterRow = ({
 
   return (
     <li>
-      <div className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-panel-2">
+      <div className="group flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2.5 transition-colors hover:bg-panel-2">
         <button
           type="button"
           aria-expanded={isOpen}
@@ -49,7 +49,7 @@ export const MeterRow = ({
             {isOpen ? "Hide" : "Show"} reading history for {meter.name}
           </span>
         </button>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-32 flex-1">
           <p className="truncate text-sm font-medium text-text">{meter.name}</p>
           <p className="text-xs text-text-3">Last reading {formatTimeAgo(meter.lastReadingAt)}</p>
           {serviceLines.map((line) => (
