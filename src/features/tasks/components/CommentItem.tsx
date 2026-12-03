@@ -28,7 +28,7 @@ export const CommentItem = ({ comment, canDelete, onDelete }: CommentItemProps) 
           <button
             type="button"
             onClick={() => onDelete(comment)}
-            className="ml-auto flex size-6 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
+            className="ml-auto flex size-6 pointer-coarse:size-9 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
             aria-label="Delete comment"
           >
             <Trash2 className="size-3.5" />

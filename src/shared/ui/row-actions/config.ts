@@ -19,4 +19,4 @@ export const ACTION_SPECS: ActionSpec[] = [
 ];
 
 export const BASE_BTN =
-  "invisible flex size-7 items-center justify-center rounded-lg text-text-3 transition-colors group-hover:visible";
+  "invisible flex size-7 items-center justify-center rounded-lg text-text-3 transition-colors group-hover:visible pointer-coarse:visible pointer-coarse:size-9";

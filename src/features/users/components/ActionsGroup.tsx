@@ -1,7 +1,7 @@
 import type { ActionConfig, ActionKey, UserTableRow } from "../config";
 
 const btnBase =
-  "invisible flex size-7 items-center justify-center rounded-lg text-text-3 transition-colors group-hover:visible";
+  "invisible flex size-7 items-center justify-center rounded-lg text-text-3 transition-colors group-hover:visible pointer-coarse:visible pointer-coarse:size-9";
 
 type ActionsGroupProps = {
   configs: ActionConfig[];

@@ -90,7 +90,7 @@ export const TaskCompleteParts = ({
             <button
               type="button"
               onClick={() => onRemovePart(idx)}
-              className="flex size-5 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
+              className="flex size-5 pointer-coarse:size-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
             >
               <Trash2 className="size-3" />
             </button>
