@@ -27,7 +27,7 @@ export const UserMenu = () => {
         <button
           type="button"
           className={cn(
-            "flex items-center gap-2 rounded-lg border border-border-2 bg-panel py-1 pr-2 pl-1 text-left outline-none",
+            "flex items-center gap-2 rounded-lg border border-border-2 bg-panel p-1 text-left outline-none sm:pr-2",
             "transition-colors hover:bg-panel-2 focus-visible:ring-2 focus-visible:ring-ring/50",
             "aria-expanded:bg-panel-2",
           )}
@@ -36,7 +36,7 @@ export const UserMenu = () => {
           <span className="hidden max-w-30 truncate text-[13px] font-medium text-text sm:block">
             {displayName}
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-text-3" />
+          <ChevronDown className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />
         </button>
       </DropdownMenuTrigger>
 

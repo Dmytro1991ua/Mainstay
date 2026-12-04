@@ -82,7 +82,9 @@ export const DataTable = <TData,>({
       <div
         ref={scrollRef}
         id={scrollContainerId}
-        className="flex flex-col flex-1 min-h-0 overflow-auto rounded-lg border border-border"
+        // `relative` keeps absolutely positioned cell content (sr-only labels) inside the scroll box;
+        // without it they stretch the whole page sideways.
+        className="relative flex flex-col flex-1 min-h-0 overflow-auto rounded-lg border border-border"
         style={maxHeight ? { maxHeight } : undefined}
       >
         <DataTableContent

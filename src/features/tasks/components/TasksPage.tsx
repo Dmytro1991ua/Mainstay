@@ -47,8 +47,8 @@ export const TasksPage = ({ tableState, onSetTableState }: TasksPageProps) => {
       subtitle="Track and manage maintenance work orders"
       toolbar={
         isTech ? (
-          <div className="flex items-center gap-3">
-            <Alert className="flex-1">{TECHNICIAN_TASK_NOTICE}</Alert>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <Alert className="w-full sm:w-auto sm:flex-1">{TECHNICIAN_TASK_NOTICE}</Alert>
             {tabControl}
           </div>
         ) : (
