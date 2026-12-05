@@ -48,8 +48,10 @@ export const DatePicker = ({
         <PopoverPrimitive.Content
           align="start"
           sideOffset={4}
+          collisionPadding={8}
           style={{ minWidth: "var(--radix-popover-trigger-width)" }}
           className={cn(
+            "max-h-(--radix-popover-content-available-height) overflow-y-auto",
             "z-50 rounded-xl border border-border bg-panel p-3 text-text shadow-card-lg",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
