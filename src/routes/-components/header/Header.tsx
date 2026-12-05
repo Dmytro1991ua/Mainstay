@@ -36,7 +36,10 @@ export const Header = ({ onOpenNav }: HeaderProps) => {
       <div className={cn("flex flex-1 justify-end sm:justify-center")}>
         <HeaderSearch />
       </div>
-      <ThemeToggleCycle />
+      {/* Below 20rem (large browser fonts) the page title needs the room; Settings keeps the theme. */}
+      <div className="max-[20rem]:hidden">
+        <ThemeToggleCycle />
+      </div>
       <NotificationBell />
       <UserMenu />
     </header>
