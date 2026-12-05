@@ -36,6 +36,7 @@ export const useAssetColumns = ({
           aria-label="Select row"
         />
       ),
+      enableHiding: false,
       enableSorting: false,
       enableResizing: false,
       size: 40,
