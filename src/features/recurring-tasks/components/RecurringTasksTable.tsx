@@ -93,11 +93,11 @@ export const RecurringTasksTable = ({ isActiveFilter }: RecurringTasksTableProps
         errorState={
           <EmptyState
             icon={AlertTriangle}
-            message="Failed to load schedules"
-            description="Something went wrong. Please try again."
+            message="Couldn't load schedules"
+            description="The server didn't respond."
             variant="red"
             action={
-              <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              <Button onClick={() => void refetch()}>
                 <RotateCcw className="size-3.5" />
                 Retry
               </Button>
