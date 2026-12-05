@@ -9,6 +9,7 @@ import { useAuthStore } from "@/shared/stores/auth-store";
 import { CommandMenu } from "./-components/command-menu/CommandMenu";
 import { CommandMenuProvider } from "./-components/command-menu/provider";
 import { Header } from "./-components/header/Header";
+import { DESKTOP_MEDIA_QUERY } from "./-components/sidebar/constants";
 import { MobileNav } from "./-components/sidebar/MobileNav";
 import { Sidebar } from "./-components/sidebar/Sidebar";
 
@@ -16,7 +17,7 @@ const AppLayout = () => {
   useSyncRoles();
 
   const [navOpen, setNavOpen] = useState(false);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
 
   return (
     <CommandMenuProvider>
@@ -35,7 +36,7 @@ const AppLayout = () => {
           </main>
         </div>
       </div>
-      <CommandMenu />
+      <CommandMenu onOpenNav={() => setNavOpen(true)} />
     </CommandMenuProvider>
   );
 };
