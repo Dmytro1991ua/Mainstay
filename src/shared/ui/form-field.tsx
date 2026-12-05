@@ -74,7 +74,7 @@ export const FormField = ({
       {/* Space for one line is always reserved, so errors don't shift the form; longer text grows. */}
       <p
         className={cn(
-          "-mt-1.5 min-h-5 pt-1.5 text-xs leading-3.5",
+          "-mt-1.5 min-h-4 pt-1 text-xs leading-3",
           errorMessage ? "text-red" : "text-text-3",
         )}
       >
