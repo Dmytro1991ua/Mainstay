@@ -35,7 +35,9 @@ export const OverdueTasksList = ({ tasks }: { tasks: Task[] }) => {
           {task.assignee && <Initials name={task.assignee.userName} />}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-text">{task.title}</p>
-            {task.assignee && <p className="text-[12px] text-text-3">{task.assignee.userName}</p>}
+            {task.assignee && (
+              <p className="truncate text-[12px] text-text-3">{task.assignee.userName}</p>
+            )}
           </div>
           {task.dueDate && <DaysOverdueBadge dueDate={task.dueDate} />}
         </div>
