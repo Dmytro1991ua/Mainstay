@@ -16,6 +16,7 @@ export const useAssetDetail = (assetId: string) => {
     data: asset,
     isPending,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [ASSETS_KEY, assetId],
@@ -44,6 +45,7 @@ export const useAssetDetail = (assetId: string) => {
     asset,
     isPending,
     isError,
+    error,
     refetch,
     canManage,
     canDelete,

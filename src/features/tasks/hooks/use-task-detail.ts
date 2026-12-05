@@ -26,6 +26,7 @@ export const useTaskDetail = (taskId: string) => {
     data: task,
     isPending,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [TASKS_KEY, taskId],
@@ -86,6 +87,7 @@ export const useTaskDetail = (taskId: string) => {
     task,
     isPending,
     isError,
+    error,
     refetch,
     isTerminal,
     canManage,

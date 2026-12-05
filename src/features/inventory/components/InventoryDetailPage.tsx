@@ -1,8 +1,5 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-
-import { Button } from "@/shared/ui/button";
+import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
-import { EmptyState } from "@/shared/ui/empty-state";
 import { PillStatus } from "@/shared/ui/pill";
 
 import { useInventoryDetail } from "../hooks/use-inventory-detail";
@@ -30,6 +27,7 @@ export const InventoryDetailPage = ({ itemId }: InventoryDetailPageProps) => {
     item,
     isPending,
     isError,
+    error,
     refetch,
     canManage,
     canDelete,
@@ -67,23 +65,7 @@ export const InventoryDetailPage = ({ itemId }: InventoryDetailPageProps) => {
 
   if (isError || !item) {
     return (
-      <div className="flex flex-1 flex-col gap-4 min-h-0">
-        <DetailShell backTo="/inventory" title="Item not found" fields={[]} />
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
-          <EmptyState
-            icon={AlertTriangle}
-            message="Item not found"
-            description="This item may have been deleted or doesn't exist."
-            variant="red"
-            action={
-              <Button onClick={() => refetch()}>
-                <RotateCcw className="size-3.5" />
-                Retry
-              </Button>
-            }
-          />
-        </div>
-      </div>
+      <DetailLoadError backTo="/inventory" recordName="item" error={error} onRetry={refetch} />
     );
   }
 

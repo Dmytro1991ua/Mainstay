@@ -28,6 +28,7 @@ export const useUserDetail = (userId: string) => {
     data: user,
     isPending,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [...USERS_KEY, userId],
@@ -94,6 +95,7 @@ export const useUserDetail = (userId: string) => {
     user,
     isPending,
     isError,
+    error,
     refetch,
     isAdmin,
     canManageUser,

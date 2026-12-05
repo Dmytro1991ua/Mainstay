@@ -20,6 +20,7 @@ export const useInventoryDetail = (itemId: string) => {
     data: item,
     isPending,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: [INVENTORY_KEY, itemId],
@@ -57,6 +58,7 @@ export const useInventoryDetail = (itemId: string) => {
     item,
     isPending,
     isError,
+    error,
     refetch,
     canManage,
     canDelete,
