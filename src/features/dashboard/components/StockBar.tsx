@@ -20,7 +20,7 @@ export const StockBar = ({ quantity, minStockLevel }: StockBarProps) => {
       </div>
       <span
         className={cn(
-          "w-12 text-right text-[12px] tabular-nums",
+          "min-w-12 text-right text-[12px] whitespace-nowrap tabular-nums",
           isLowStock ? "text-amber" : "text-text-3",
         )}
       >

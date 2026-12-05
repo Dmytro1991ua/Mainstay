@@ -23,3 +23,10 @@ export const getVisibleStatCards = <T extends { technicianHidden?: true }>(
   cards: readonly T[],
   isTechnician?: boolean,
 ): readonly T[] => (isTechnician ? cards.filter((c) => !c.technicianHidden) : cards);
+
+// Width of an average digit relative to the font size, for the semibold tabular figures on stat cards.
+const DIGIT_WIDTH_EM = 0.6;
+
+// Shrinks a figure only when it would not fit its container, so it never breaks mid-number.
+export const getFittingFontSize = (value: number | string): string =>
+  `min(1em, ${100 / (String(value).length * DIGIT_WIDTH_EM)}cqw)`;
