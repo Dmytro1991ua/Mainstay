@@ -118,6 +118,7 @@ export const useUserColumns = ({
   {
     id: "actions",
     header: "",
+    enableHiding: false,
     enableSorting: false,
     size: 80,
     cell: ({ row }) => (
