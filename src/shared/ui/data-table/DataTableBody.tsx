@@ -3,6 +3,9 @@ import { type KeyboardEvent } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
+import { CARD_BODY_CLASS, CARD_CELL_CLASS, CARD_ROW_CLASS, getCardCellKind } from "./card-layout";
+import { columnLabel } from "./utils";
+
 import type { RowHighlightInfo } from "./types";
 
 type DataTableBodyProps<TData> = {
@@ -28,8 +31,12 @@ export const DataTableBody = <TData,>({
   rowTooltipMessage,
 }: DataTableBodyProps<TData>) => {
   "use no memo";
+  const titleColumnId = table
+    .getVisibleLeafColumns()
+    .find((column) => column.id !== "select" && column.id !== "actions")?.id;
+
   return (
-    <tbody>
+    <tbody className={CARD_BODY_CLASS}>
       {table.getRowModel().rows.map((row) => (
         <tr
           key={row.id}
@@ -51,6 +58,8 @@ export const DataTableBody = <TData,>({
           }
           className={cn(
             "group border-b border-border transition-colors last:border-0",
+            CARD_ROW_CLASS,
+            row.getVisibleCells().some((cell) => cell.column.id === "select") && "max-sm:pl-10",
             getRowHighlightInfo?.(row.original).isHighlighted &&
               getRowHighlightInfo(row.original).highlightStyles,
             onRowClick &&
@@ -59,15 +68,25 @@ export const DataTableBody = <TData,>({
             isRowDisabled?.(row.original) && "cursor-not-allowed opacity-40",
           )}
         >
-          {row.getVisibleCells().map((cell) => (
-            <td
-              key={cell.id}
-              style={{ width: cell.column.getSize() }}
-              className="px-3 py-3 text-sm text-text"
-            >
-              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-            </td>
-          ))}
+          {row.getVisibleCells().map((cell) => {
+            const kind = getCardCellKind(cell.column.id, titleColumnId);
+
+            return (
+              <td
+                key={cell.id}
+                data-label={kind === "field" ? columnLabel(cell.column) : undefined}
+                style={{ width: cell.column.getSize() }}
+                className={cn(
+                  "px-3 py-3 text-sm text-text max-sm:w-auto! max-sm:p-0",
+                  CARD_CELL_CLASS[kind],
+                )}
+              >
+                <div className="max-sm:min-w-0 max-sm:wrap-anywhere">
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </div>
+              </td>
+            );
+          })}
         </tr>
       ))}
     </tbody>

@@ -37,7 +37,7 @@ export const PageShell = ({
     {toolbar}
     {variant === "card" ? (
       // The minimum height keeps rows visible: when title and summaries leave less, the page scrolls.
-      <div className="flex min-h-96 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-panel p-4 shadow-card sm:p-6">
+      <div className="flex min-h-96 flex-1 flex-col max-sm:min-h-[85dvh] overflow-hidden rounded-xl border border-border bg-panel p-4 shadow-card sm:p-6">
         {children}
       </div>
     ) : (
