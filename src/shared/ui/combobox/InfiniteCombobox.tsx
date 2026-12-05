@@ -146,6 +146,7 @@ export const InfiniteCombobox = ({
             id={scrollContainerId}
             className="max-h-52 min-h-0 overflow-y-auto p-1.5"
             onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
           >
             {search ? (
               <>
