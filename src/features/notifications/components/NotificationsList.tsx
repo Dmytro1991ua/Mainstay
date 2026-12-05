@@ -51,7 +51,7 @@ export const NotificationsList = () => {
     return (
       <div
         id={scrollId}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel short:h-80 short:flex-none"
       >
         <InfiniteScroll
           dataLength={notifications.length}

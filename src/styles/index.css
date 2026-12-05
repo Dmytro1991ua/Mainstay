@@ -8,6 +8,9 @@
    the `dark:` variant at that instead of requiring a separate class. */
 @custom-variant dark (&:is([data-theme="dark"] *));
 
+/* Phones held sideways: too short to pin the page title and still show a table. */
+@custom-variant short (@media (max-height: 500px));
+
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
