@@ -16,7 +16,7 @@ export const DeleteAccountCard = () => {
 
   return (
     <>
-      <SettingCard className="flex-row items-center justify-between">
+      <SettingCard className="items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-[13.5px] font-semibold">Delete account</div>
           <div className="text-[12px] text-text-3">

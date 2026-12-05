@@ -28,7 +28,7 @@ const CategoryRow = ({
 
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <p className="w-36 shrink-0 truncate text-sm font-medium text-text">
+      <p className="w-24 shrink-0 truncate sm:w-36 text-sm font-medium text-text">
         {CATEGORY_LABELS[category]}
       </p>
       <div className="flex-1">

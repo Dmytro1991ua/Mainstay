@@ -8,7 +8,7 @@ export const SignOutCard = () => {
   const logout = useLogout();
 
   return (
-    <SettingCard className="flex-row items-center justify-between">
+    <SettingCard className="items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="text-[13.5px] font-semibold">Sign out</div>
         <div className="text-[12px] text-text-3">End your session and return to login</div>

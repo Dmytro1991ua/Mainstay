@@ -96,8 +96,8 @@ export const AssetDowntime = ({ assetId, assetStatus, canManage }: AssetDowntime
 
   return (
     <section className="rounded-xl border border-border bg-panel p-5 shadow-card">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2 whitespace-nowrap">
           <h2 className="text-sm font-semibold text-text">Downtime</h2>
           <span className="text-xs text-text-3">Last 365 days</span>
         </div>

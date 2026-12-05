@@ -15,7 +15,7 @@ export const AssetStats = () => {
         <div
           key={key}
           className={cn(
-            "flex items-start gap-3 rounded-xl border border-border border-l-4 bg-panel p-4 shadow-card",
+            "flex flex-col items-start gap-3 rounded-xl border border-border border-l-4 bg-panel p-4 shadow-card md:flex-row",
             border,
           )}
         >

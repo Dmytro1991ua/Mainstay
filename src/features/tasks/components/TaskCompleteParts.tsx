@@ -79,7 +79,7 @@ export const TaskCompleteParts = ({
             key={`${part.inventoryItemId}-${idx}`}
             className="flex items-center gap-2 rounded-lg bg-panel-2 px-3 py-2 text-sm"
           >
-            <span className="flex-1 truncate text-text">{part.name}</span>
+            <span className="min-w-0 flex-1 break-words text-text">{part.name}</span>
             {part.isLowStock && (
               <span className="flex shrink-0 items-center gap-1 text-xs text-amber">
                 <AlertTriangle className="size-3" />
@@ -90,7 +90,7 @@ export const TaskCompleteParts = ({
             <button
               type="button"
               onClick={() => onRemovePart(idx)}
-              className="flex size-5 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
+              className="flex size-5 pointer-coarse:size-8 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
             >
               <Trash2 className="size-3" />
             </button>

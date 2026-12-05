@@ -34,7 +34,7 @@ export const RecentNotifications = ({ notifications }: { notifications: Notifica
               <Icon className={cn("h-3.5 w-3.5", iconClass)} strokeWidth={1.75} />
             </span>
             <div className={cn("min-w-0 flex-1")}>
-              <p className={cn("text-[12px] leading-snug text-text")}>{n.message}</p>
+              <p className={cn("text-[12px] leading-snug wrap-anywhere text-text")}>{n.message}</p>
               <p className={cn("mt-0.5 text-[11px] text-text-3")}>{formatTimeAgo(n.createdAt)}</p>
             </div>
           </div>

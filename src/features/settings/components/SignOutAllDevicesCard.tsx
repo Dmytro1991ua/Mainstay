@@ -15,7 +15,7 @@ export const SignOutAllDevicesCard = () => {
 
   return (
     <>
-      <SettingCard className="flex-row items-center justify-between">
+      <SettingCard className="items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-[13.5px] font-semibold">Sign out of all devices</div>
           <div className="text-[12px] text-text-3">Revoke all active sessions everywhere</div>

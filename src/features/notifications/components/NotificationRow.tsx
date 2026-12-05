@@ -46,15 +46,17 @@ export const NotificationRow = ({ notification, onMarkRead, onDelete }: Props) =
         <Icon className={cn("h-4 w-4", iconClass)} strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-1.5">
           <span className={cn("text-[11px] font-semibold uppercase tracking-wide", iconClass)}>
             {label}
           </span>
-          <span className="text-[11.5px] text-text-3">
+          <span className="text-[11.5px] whitespace-nowrap text-text-3">
             · {formatTimeAgo(notification.createdAt)}
           </span>
         </div>
-        <p className="mt-0.5 text-[13.5px] leading-snug text-text">{notification.message}</p>
+        <p className="mt-0.5 text-[13.5px] leading-snug wrap-anywhere text-text">
+          {notification.message}
+        </p>
       </div>
       <div className="mt-1 flex shrink-0 items-center gap-1.5">
         {!notification.isRead && <span className="block h-2 w-2 rounded-full bg-accent" />}
@@ -62,7 +64,7 @@ export const NotificationRow = ({ notification, onMarkRead, onDelete }: Props) =
         <button
           type="button"
           onClick={handleDelete}
-          className="invisible flex size-6 items-center justify-center rounded-md text-text-3 transition-colors hover:bg-red-soft hover:text-red group-hover:visible"
+          className="invisible flex size-6 pointer-coarse:size-9 items-center justify-center rounded-md text-text-3 transition-colors group-hover:visible pointer-coarse:visible hover:bg-red-soft hover:text-red"
         >
           <Trash2 className="size-3.5" />
           <span className="sr-only">Delete notification</span>

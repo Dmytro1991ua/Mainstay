@@ -20,7 +20,7 @@ export const ProfileCard = () => {
   return (
     <SettingCard>
       <h3 className="mb-4 text-[14px] font-semibold">Profile</h3>
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-center gap-3.5">
         <AvatarDropzone
           initials={initials}
           currentAvatar={user.avatarUrl}
@@ -28,12 +28,11 @@ export const ProfileCard = () => {
             await uploadAvatar.mutateAsync(file);
           }}
         />
-        <div>
-          <div className="text-[15px] font-semibold">{displayName}</div>
-          <div className="text-[13px] text-text-2">{user.email}</div>
+        <div className="min-w-32 flex-1">
+          <div className="truncate text-[15px] font-semibold">{displayName}</div>
+          <div className="truncate text-[13px] text-text-2">{user.email}</div>
         </div>
-        <div className="flex-1" />
-        <span className="rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[12px] font-semibold text-accent">
+        <span className="shrink-0 rounded-lg border border-accent-border bg-accent-soft px-2.5 py-1 text-[12px] font-semibold text-accent">
           {ROLE_LABEL[role] ?? role}
         </span>
       </div>

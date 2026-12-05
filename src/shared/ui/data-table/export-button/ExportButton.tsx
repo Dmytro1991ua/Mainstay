@@ -27,9 +27,10 @@ export const ExportButton = <T,>({ table, filename, disabled }: ExportButtonProp
           size="sm"
           className="gap-1.5 border-accent bg-accent/40 text-white"
           disabled
+          aria-label="Export"
         >
           <Download className="size-3.5" />
-          Export
+          <span className="hidden sm:inline">Export</span>
         </Button>
       </span>
     );
@@ -37,6 +38,7 @@ export const ExportButton = <T,>({ table, filename, disabled }: ExportButtonProp
 
   return (
     <CSVLink
+      aria-label="Export"
       className="inline-flex h-7 items-center gap-1 rounded-[min(var(--radius-md),12px)] border border-accent bg-accent px-2.5 text-[0.8rem] font-medium text-white hover:bg-accent/90"
       data={csvString}
       headers={["sep=,"]}
@@ -44,7 +46,7 @@ export const ExportButton = <T,>({ table, filename, disabled }: ExportButtonProp
       uFEFF
     >
       <Download className="size-3.5" />
-      Export
+      <span className="hidden sm:inline">Export</span>
     </CSVLink>
   );
 };

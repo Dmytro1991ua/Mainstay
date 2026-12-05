@@ -1,5 +1,6 @@
 export { AcceptInvitePage } from "./components/AcceptInvitePage";
 export { ForgotPasswordPage } from "./components/ForgotPasswordPage";
+export { InvalidLinkNotice } from "./components/InvalidLinkNotice";
 export { LoginForm } from "./components/LoginForm";
 export { LoginPage } from "./components/LoginPage";
 export { RegisterForm } from "./components/RegisterForm";

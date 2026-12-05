@@ -28,7 +28,7 @@ export const PageShell = ({
   className,
   variant = "card",
 }: PageShellProps) => (
-  <div className={cn("flex flex-1 flex-col gap-4 min-h-0", className)}>
+  <div className={cn("flex flex-1 flex-col gap-4 min-h-0 overflow-y-auto", className)}>
     <div>
       <h1 className="text-[17px] font-semibold text-text">{title}</h1>
       {subtitle && <p className="mt-0.5 text-[13px] text-text-2">{subtitle}</p>}
@@ -36,11 +36,14 @@ export const PageShell = ({
     {alert}
     {toolbar}
     {variant === "card" ? (
-      <div className="flex flex-col flex-1 min-h-0 overflow-hidden rounded-xl border border-border bg-panel p-6 shadow-card">
+      // The minimum height keeps rows visible: when title and summaries leave less, the page scrolls.
+      <div className="flex min-h-96 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-panel p-4 shadow-card sm:p-6">
         {children}
       </div>
     ) : (
-      <div className="flex flex-1 flex-col gap-6 min-h-0 overflow-y-auto">{children}</div>
+      <div className="flex flex-1 flex-col gap-6 min-h-0 overflow-y-auto short:flex-none short:overflow-visible">
+        {children}
+      </div>
     )}
   </div>
 );

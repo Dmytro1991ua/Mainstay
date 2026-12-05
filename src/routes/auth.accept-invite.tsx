@@ -1,17 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { AcceptInvitePage } from "@/features/auth";
+import { AcceptInvitePage, InvalidLinkNotice } from "@/features/auth";
 
 import { AuthLayout } from "./-components/AuthLayout";
 
-const searchSchema = z.object({ token: z.string() });
+const searchSchema = z.object({ token: z.string().min(1).optional().catch(undefined) });
 
 const AcceptInviteRoute = () => {
   const { token } = Route.useSearch();
   return (
     <AuthLayout skipAuthRedirect>
-      <AcceptInvitePage token={token} />
+      {token ? (
+        <AcceptInvitePage token={token} />
+      ) : (
+        <InvalidLinkNotice
+          subtitle="The invitation link is incomplete. Open it again from your email, or ask your administrator for a new invitation."
+          footerText="Already have an account? "
+          footerLinkText="Sign in"
+          footerLinkTo="/login"
+        />
+      )}
     </AuthLayout>
   );
 };
