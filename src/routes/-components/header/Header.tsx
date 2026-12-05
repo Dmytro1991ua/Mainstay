@@ -17,7 +17,7 @@ export const Header = ({ onOpenNav }: HeaderProps) => {
   return (
     <header
       className={cn(
-        "flex h-14.25 shrink-0 items-center gap-2 border-b border-border bg-panel px-pad sm:gap-3",
+        "flex h-14.25 shrink-0 items-center gap-1 border-b border-border bg-panel px-pad min-[22.5rem]:gap-2 sm:gap-3",
       )}
     >
       <button

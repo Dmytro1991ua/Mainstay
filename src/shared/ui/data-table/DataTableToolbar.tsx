@@ -51,7 +51,7 @@ export const DataTableToolbar = <TData,>({
       )}
       {!hideSearch && (
         // On narrow screens the search takes its own row below the buttons.
-        <div className="relative order-last w-full md:order-none md:w-auto md:flex-1">
+        <div className="relative order-last w-full md:order-none md:w-auto md:min-w-56 md:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-3" />
           <Input
             value={search}

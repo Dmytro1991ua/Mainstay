@@ -46,7 +46,7 @@ export const DetailShell = ({
     <div className="flex flex-1 flex-col gap-4 min-h-0 overflow-y-auto">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border bg-panel px-4 py-4 shadow-card sm:px-5">
         <BackButton to={backTo} />
-        <h1 className="line-clamp-2 min-w-28 flex-1 text-base font-semibold break-words text-text sm:line-clamp-1">
+        <h1 className="line-clamp-2 min-w-28 flex-1 text-base font-semibold break-words text-text">
           {title}
         </h1>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
