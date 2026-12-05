@@ -31,8 +31,9 @@ export const DataTableBody = <TData,>({
   rowTooltipMessage,
 }: DataTableBodyProps<TData>) => {
   "use no memo";
+  // Taken from all columns, so hiding the primary one doesn't turn the next value into an unlabelled title.
   const titleColumnId = table
-    .getVisibleLeafColumns()
+    .getAllLeafColumns()
     .find((column) => column.id !== "select" && column.id !== "actions")?.id;
 
   return (
