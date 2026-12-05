@@ -25,7 +25,7 @@ export const StatCard = ({
   return (
     <div
       className={cn(
-        "group flex flex-col items-start gap-3 rounded-xl border border-border border-l-4 bg-panel p-4 shadow-card sm:flex-row sm:gap-4 sm:p-5",
+        "group flex flex-col items-start gap-3 rounded-xl border border-border border-l-4 bg-panel p-4 shadow-card sm:p-5 xl:flex-row xl:gap-4",
         "transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg",
         leftBorder,
       )}

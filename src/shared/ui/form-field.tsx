@@ -54,7 +54,7 @@ export const FormField = ({
       };
 
   return (
-    <div className="relative flex flex-col gap-1.5 pb-5">
+    <div className="flex flex-col gap-1.5">
       <Label htmlFor={id} className={cn(errorMessage && "text-red")}>
         {label}
       </Label>
@@ -71,12 +71,15 @@ export const FormField = ({
           {...inputProps}
         />
       )}
-      {errorMessage && (
-        <p className="absolute bottom-0 left-0 text-xs leading-none text-red">{errorMessage}</p>
-      )}
-      {!errorMessage && hint && (
-        <p className="absolute bottom-0 left-0 text-xs leading-none text-text-3">{hint}</p>
-      )}
+      {/* Space for one line is always reserved, so errors don't shift the form; longer text grows. */}
+      <p
+        className={cn(
+          "-mt-1.5 min-h-5 pt-1.5 text-xs leading-3.5",
+          errorMessage ? "text-red" : "text-text-3",
+        )}
+      >
+        {errorMessage || hint}
+      </p>
     </div>
   );
 };
