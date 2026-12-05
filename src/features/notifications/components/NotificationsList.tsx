@@ -1,7 +1,8 @@
-import { Bell, Trash2 } from "lucide-react";
+import { AlertTriangle, Bell, RotateCcw, Trash2 } from "lucide-react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 
@@ -18,6 +19,8 @@ export const NotificationsList = () => {
     setActiveTab,
     notifications,
     isLoading,
+    isError,
+    refetch,
     hasNextPage,
     fetchNextPage,
     markRead,
@@ -36,6 +39,23 @@ export const NotificationsList = () => {
             <NotificationRowSkeleton key={k} />
           ))}
         </div>
+      );
+    }
+    // A failed later page or refetch keeps the rows already on screen.
+    if (isError && notifications.length === 0) {
+      return (
+        <EmptyState
+          icon={AlertTriangle}
+          message="Couldn't load notifications"
+          description="The server didn't respond."
+          variant="red"
+          action={
+            <Button onClick={() => refetch()}>
+              <RotateCcw className="size-3.5" />
+              Retry
+            </Button>
+          }
+        />
       );
     }
     if (notifications.length === 0) {

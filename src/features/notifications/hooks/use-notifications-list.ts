@@ -18,6 +18,8 @@ export const useNotificationsList = () => {
   const {
     notifications,
     isLoading,
+    isError,
+    refetch,
     hasNextPage,
     fetchNextPage,
     markRead,
@@ -38,6 +40,8 @@ export const useNotificationsList = () => {
     setActiveTab,
     notifications,
     isLoading,
+    isError,
+    refetch,
     hasNextPage,
     fetchNextPage,
     markRead,
