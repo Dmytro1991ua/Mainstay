@@ -26,10 +26,11 @@ export const useRecurringTasksQuery = (
     enabled: options?.enabled,
   });
 
-export const useRecurringTaskQuery = (id: string) =>
+export const useRecurringTaskQuery = (id: string, options?: { enabled?: boolean }) =>
   useQuery({
     queryKey: [RECURRING_TASKS_KEY, id],
     queryFn: () => getRecurringTask(id),
+    enabled: options?.enabled,
   });
 
 export const useCreateRecurringTask = () => useMutation(RECURRING_TASKS_KEY, createRecurringTask);

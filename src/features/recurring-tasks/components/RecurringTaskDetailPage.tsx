@@ -1,9 +1,10 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CalendarClock } from "lucide-react";
 import { useState } from "react";
 
 import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
 import { ConfirmDialog } from "@/shared/ui/dialog";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 import { getScheduleDetailFields, SCHEDULE_DETAIL_SKELETON_KEYS } from "../config";
 import { useRecurringTaskDetail } from "../hooks/use-recurring-task-detail";
@@ -37,6 +38,21 @@ export const RecurringTaskDetailPage = ({ scheduleId }: RecurringTaskDetailPageP
   } = useRecurringTaskDetail(scheduleId);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  if (!canManage) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <DetailShell backTo="/recurring-tasks" title="Schedule" fields={[]} />
+        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
+          <EmptyState
+            icon={CalendarClock}
+            message="Managers only"
+            description="Schedules are available to admins and managers."
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (isPending) {
     return (
