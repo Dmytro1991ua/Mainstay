@@ -1,3 +1,5 @@
+import type { ChangeLogFilters } from "./api/change-log-api";
+
 export type ReferenceKind = "user" | "asset" | "task" | "meter";
 
 export type FieldKind =
@@ -15,3 +17,7 @@ export type FieldKind =
 export type ChangeValue =
   | { type: "text"; text: string }
   | { type: "reference"; kind: ReferenceKind; id: string };
+
+export type OnSetChangeLogSearch = (
+  updater: (previous: ChangeLogFilters) => ChangeLogFilters,
+) => void;

@@ -14,3 +14,9 @@ export const PAGE_SUBTITLE = "Who changed what, and when";
 // Mirrors what the server leaves out on purpose, so a missing change is not a surprise.
 export const NOT_RECORDED_NOTE =
   "Not recorded: reorders, stock used by tasks or received on reorders, meters, notification settings and photo uploads.";
+
+/** Without a date range in the URL the log shows this many days. */
+export const DEFAULT_RANGE_DAYS = 30;
+export const ALL_OPTION_VALUE = "ALL";
+/** A plain calendar date, as the server and the address bar carry it. */
+export const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
