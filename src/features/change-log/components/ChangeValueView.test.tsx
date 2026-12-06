@@ -8,6 +8,7 @@ import { server } from "@/test/msw/server";
 
 import { ChangeValueView } from "./ChangeValueView";
 
+import type { HttpHandler } from "msw";
 import type { ReactNode } from "react";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -24,7 +25,12 @@ vi.mock("@tanstack/react-router", () => ({
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 
-const renderValue = (value: Parameters<typeof ChangeValueView>[0]["value"]) => {
+const USER_NOT_FOUND = http.get("*/users/:id", () => new HttpResponse(null, { status: 404 }));
+
+const renderValue = (
+  value: Parameters<typeof ChangeValueView>[0]["value"],
+  userLookup: HttpHandler = USER_NOT_FOUND,
+) => {
   useAuthStore
     .getState()
     .setSession("token", { id: "me", roles: ["MANAGER"] } as Parameters<
@@ -44,6 +50,7 @@ const renderValue = (value: Parameters<typeof ChangeValueView>[0]["value"]) => {
         data: { actions: [], entityTypes: [], users: [] },
       }),
     ),
+    userLookup,
   );
 
   render(
@@ -73,6 +80,41 @@ describe("ChangeValueView", () => {
     renderValue({ type: "reference", kind: "user", id: "99999999-9999-4999-8999-999999999999" });
 
     expect(await screen.findByText("Unknown user")).toBeInTheDocument();
+  });
+
+  it("looks up a person who is not on the first page of users", async () => {
+    const lateUserId = "88888888-8888-4888-8888-888888888888";
+    let lookedUp = 0;
+
+    renderValue(
+      { type: "reference", kind: "user", id: lateUserId },
+      http.get("*/users/:id", ({ params }) => {
+        lookedUp += 1;
+        return HttpResponse.json({
+          success: true,
+          data: { id: params.id, userName: "sam_late" },
+        });
+      }),
+    );
+
+    const link = await screen.findByRole("link", { name: "Sam Late" });
+    expect(link).toHaveAttribute("href", `/users/${lateUserId}`);
+    expect(lookedUp).toBe(1);
+  });
+
+  it("does not look up a person the lists already hold", async () => {
+    const onLookup = vi.fn();
+
+    renderValue(
+      { type: "reference", kind: "user", id: USER_ID },
+      http.get("*/users/:id", () => {
+        onLookup();
+        return new HttpResponse(null, { status: 404 });
+      }),
+    );
+
+    await screen.findByRole("link", { name: "Dana Lee" });
+    expect(onLookup).not.toHaveBeenCalled();
   });
 
   it("links an asset to its page", () => {

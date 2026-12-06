@@ -2,11 +2,10 @@ import { Link } from "@tanstack/react-router";
 
 import { formatUserName } from "@/shared/utils/formatters";
 
-import { useUserNames } from "../hooks/use-user-names";
+import { useUserName } from "../hooks/use-user-names";
 
 export const UserReference = ({ id }: { id: string }) => {
-  const { getUserName, isLoading } = useUserNames();
-  const userName = getUserName(id);
+  const { userName, isLoading } = useUserName(id);
 
   if (userName) {
     return (
