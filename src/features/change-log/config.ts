@@ -102,3 +102,5 @@ export const ACTION_BADGE_CLASS: Record<ChangeLogAction, string> = {
   UPDATE: "bg-accent-soft text-accent",
   DELETE: "bg-red-soft text-red",
 };
+
+export const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"] as const;
