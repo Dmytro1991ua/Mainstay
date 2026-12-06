@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useAuthStore } from "@/shared/stores/auth-store";
@@ -9,12 +10,14 @@ import { server } from "@/test/msw/server";
 
 import { ChangeLogPage } from "./ChangeLogPage";
 
-import type { ChangeLogEntry } from "../api/change-log-api";
+import type { ChangeLogEntry, ChangeLogFilters } from "../api/change-log-api";
 import type { ReactNode } from "react";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 }));
+
+const USER_ID = "11111111-1111-4111-8111-111111111111";
 
 const entry: ChangeLogEntry = {
   id: "e1",
@@ -22,7 +25,7 @@ const entry: ChangeLogEntry = {
   entityType: "ASSET",
   entityId: "a1",
   entityLabel: "Forklift 3",
-  userId: "u1",
+  userId: USER_ID,
   userName: "Dana",
   changes: [{ field: "location", oldValue: "Dock A", newValue: "Dock B" }],
   createdAt: new Date().toISOString(),
@@ -35,12 +38,29 @@ const page = (data: ChangeLogEntry[]) =>
     meta: { page: 1, pages: 1, total: data.length, limit: 20 },
   });
 
-const renderPageAs = (role: "MANAGER" | "TECHNICIAN") => {
+const Host = ({ initialSearch }: { initialSearch: ChangeLogFilters }) => {
+  const [search, setSearch] = useState(initialSearch);
+
+  return <ChangeLogPage search={search} onSetSearch={(updater) => setSearch(updater)} />;
+};
+
+const renderPageAs = (role: "MANAGER" | "TECHNICIAN", initialSearch: ChangeLogFilters = {}) => {
   useAuthStore
     .getState()
     .setSession("token", { id: "me", roles: [role] } as Parameters<
       ReturnType<typeof useAuthStore.getState>["setSession"]
     >[1]);
+
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Host initialSearch={initialSearch} />
+    </QueryClientProvider>,
+  );
+};
+
+const useCommonHandlers = () =>
   server.use(
     http.get("*/users", () =>
       HttpResponse.json({
@@ -50,31 +70,39 @@ const renderPageAs = (role: "MANAGER" | "TECHNICIAN") => {
       }),
     ),
     http.get("*/change-log/filters", () =>
-      HttpResponse.json({ success: true, data: { actions: [], entityTypes: [], users: [] } }),
+      HttpResponse.json({
+        success: true,
+        data: {
+          actions: ["UPDATE"],
+          entityTypes: ["ASSET"],
+          users: [{ id: USER_ID, userName: "dana_lee" }],
+        },
+      }),
     ),
   );
 
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <ChangeLogPage />
-    </QueryClientProvider>,
-  );
-};
-
 describe("change log page", () => {
   it("tells technicians it is for managers without asking the server", () => {
+    useCommonHandlers();
     const onRequest = vi.fn(() => page([]));
     server.use(http.get("*/change-log", onRequest));
+    const onFilterRequest = vi.fn();
+    server.use(
+      http.get("*/change-log/filters", () => {
+        onFilterRequest();
+        return HttpResponse.json({ success: true, data: {} });
+      }),
+    );
 
     renderPageAs("TECHNICIAN");
 
     expect(screen.getByText("Managers only")).toBeInTheDocument();
     expect(onRequest).not.toHaveBeenCalled();
+    expect(onFilterRequest).not.toHaveBeenCalled();
   });
 
   it("lists the changes for a manager, with a note on what is not recorded", async () => {
+    useCommonHandlers();
     server.use(http.get("*/change-log", () => page([entry])));
 
     renderPageAs("MANAGER");
@@ -84,15 +112,8 @@ describe("change log page", () => {
     expect(screen.getByText(/Not recorded: reorders/)).toBeInTheDocument();
   });
 
-  it("says nothing was recorded yet when the log is empty", async () => {
-    server.use(http.get("*/change-log", () => page([])));
-
-    renderPageAs("MANAGER");
-
-    expect(await screen.findByText("No changes recorded")).toBeInTheDocument();
-  });
-
   it("offers a retry when the log fails to load", async () => {
+    useCommonHandlers();
     let shouldFail = true;
     server.use(
       http.get("*/change-log", () =>
@@ -103,11 +124,74 @@ describe("change log page", () => {
     renderPageAs("MANAGER");
 
     expect(await screen.findByText("Couldn't load the change log")).toBeInTheDocument();
-    expect(screen.queryByText("No changes recorded")).not.toBeInTheDocument();
 
     shouldFail = false;
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Forklift 3")).toBeInTheDocument();
+  });
+});
+
+describe("change log page filters", () => {
+  it("asks for the last 30 days when no range is picked, and says so when it is empty", async () => {
+    useCommonHandlers();
+    let requested = new URLSearchParams();
+    server.use(
+      http.get("*/change-log", ({ request }) => {
+        requested = new URL(request.url).searchParams;
+        return page([]);
+      }),
+    );
+
+    renderPageAs("MANAGER");
+
+    expect(await screen.findByText("No changes in the last 30 days")).toBeInTheDocument();
+    expect(requested.get("from")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(requested.get("to")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
+  });
+
+  it("sends the filters from the address and lets the user clear them", async () => {
+    useCommonHandlers();
+    const requests: URLSearchParams[] = [];
+    server.use(
+      http.get("*/change-log", ({ request }) => {
+        requests.push(new URL(request.url).searchParams);
+        return page([]);
+      }),
+    );
+
+    renderPageAs("MANAGER", { action: "UPDATE", userId: USER_ID, from: "2026-12-01" });
+
+    expect(await screen.findByText("No changes match these filters")).toBeInTheDocument();
+    expect(Object.fromEntries(requests[0])).toMatchObject({
+      action: "UPDATE",
+      userId: USER_ID,
+      from: "2026-12-01",
+    });
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+
+    expect(await screen.findByText("No changes in the last 30 days")).toBeInTheDocument();
+    expect(requests.at(-1)?.get("action")).toBeNull();
+  });
+
+  it("still lists the changes when the filter choices fail to load", async () => {
+    server.use(
+      http.get("*/users", () =>
+        HttpResponse.json({
+          success: true,
+          data: [],
+          meta: { page: 1, pages: 1, total: 0, limit: 20 },
+        }),
+      ),
+      http.get("*/change-log/filters", () => new HttpResponse(null, { status: 500 })),
+      http.get("*/change-log", () => page([entry])),
+    );
+
+    renderPageAs("MANAGER");
+
+    expect(await screen.findByText("Forklift 3")).toBeInTheDocument();
+    screen.getAllByRole("combobox").forEach((select) => expect(select).toBeDisabled());
   });
 });

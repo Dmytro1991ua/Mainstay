@@ -18,6 +18,7 @@ export const useChangeLogFilters = (
     onSetSearch((previous) => ({ ...previous, ...patch }));
 
   return {
+    search,
     // What the server is asked for: the picked range, or the default window when none is picked.
     queryFilters: hasDateRange
       ? search

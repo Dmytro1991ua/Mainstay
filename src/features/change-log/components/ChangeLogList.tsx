@@ -10,9 +10,21 @@ import { useChangeLogList } from "../hooks/use-change-log-list";
 import { ChangeLogEntryRow } from "./ChangeLogEntryRow";
 import { ChangeLogEntrySkeleton } from "./ChangeLogEntrySkeleton";
 
-export const ChangeLogList = () => {
+import type { ChangeLogFilters } from "../api/change-log-api";
+
+type ChangeLogListProps = {
+  filters: ChangeLogFilters;
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
+};
+
+export const ChangeLogList = ({
+  filters,
+  hasActiveFilters,
+  onClearFilters,
+}: ChangeLogListProps) => {
   const { scrollId, entries, isLoading, isError, refetch, hasNextPage, fetchNextPage } =
-    useChangeLogList();
+    useChangeLogList(filters);
 
   if (isLoading) {
     return (
@@ -43,11 +55,18 @@ export const ChangeLogList = () => {
   }
 
   if (entries.length === 0) {
-    return (
+    return hasActiveFilters ? (
       <EmptyState
         icon={History}
-        message="No changes recorded"
-        description="Changes made from now on will show up here."
+        message="No changes match these filters"
+        description="Try a wider date range or fewer filters."
+        action={<Button onClick={onClearFilters}>Clear filters</Button>}
+      />
+    ) : (
+      <EmptyState
+        icon={History}
+        message="No changes in the last 30 days"
+        description="Pick a wider date range to look further back."
       />
     );
   }
