@@ -96,3 +96,9 @@ export const FIELD_KINDS: Record<string, FieldKind> = {
   meterId: "meter",
   password: "secret",
 };
+
+export const ACTION_BADGE_CLASS: Record<ChangeLogAction, string> = {
+  CREATE: "bg-green-soft text-green",
+  UPDATE: "bg-accent-soft text-accent",
+  DELETE: "bg-red-soft text-red",
+};

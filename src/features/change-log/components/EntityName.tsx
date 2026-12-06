@@ -1,0 +1,61 @@
+import { Link } from "@tanstack/react-router";
+
+import { ENTITY_TYPE_LABELS } from "../config";
+
+import type { ChangeLogEntry } from "../api/change-log-api";
+
+const LINK_CLASS = "text-accent hover:underline";
+
+type EntityNameProps = Pick<ChangeLogEntry, "action" | "entityType" | "entityId" | "entityLabel">;
+
+/** The record's name, linking to its page while it still exists and has one. */
+export const EntityName = ({ action, entityType, entityId, entityLabel }: EntityNameProps) => {
+  const name = entityLabel ?? ENTITY_TYPE_LABELS[entityType];
+
+  if (action === "DELETE") return <span>{name}</span>;
+
+  switch (entityType) {
+    case "ASSET":
+      return (
+        <Link to="/assets/$assetId" params={{ assetId: entityId }} className={LINK_CLASS}>
+          {name}
+        </Link>
+      );
+    case "TASK":
+      return (
+        <Link to="/tasks/$taskId" params={{ taskId: entityId }} className={LINK_CLASS}>
+          {name}
+        </Link>
+      );
+    case "INVENTORY_ITEM":
+      return (
+        <Link to="/inventory/$itemId" params={{ itemId: entityId }} className={LINK_CLASS}>
+          {name}
+        </Link>
+      );
+    case "USER":
+      return (
+        <Link to="/users/$userId" params={{ userId: entityId }} className={LINK_CLASS}>
+          {name}
+        </Link>
+      );
+    case "RECURRING_TASK":
+      return (
+        <Link
+          to="/recurring-tasks/$scheduleId"
+          params={{ scheduleId: entityId }}
+          className={LINK_CLASS}
+        >
+          {name}
+        </Link>
+      );
+    // Downtime and time entries have no page of their own.
+    case "ASSET_DOWNTIME":
+    case "TASK_TIME_ENTRY":
+      return <span>{name}</span>;
+    default: {
+      const unhandled: never = entityType;
+      return unhandled;
+    }
+  }
+};
