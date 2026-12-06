@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
@@ -174,6 +174,40 @@ describe("change log page filters", () => {
 
     expect(await screen.findByText("No changes in the last 30 days")).toBeInTheDocument();
     expect(requests.at(-1)?.get("action")).toBeNull();
+  });
+
+  it("drops a person from the address when the server no longer offers them", async () => {
+    useCommonHandlers();
+    const requests: URLSearchParams[] = [];
+    server.use(
+      http.get("*/change-log", ({ request }) => {
+        requests.push(new URL(request.url).searchParams);
+        return page([entry]);
+      }),
+    );
+
+    renderPageAs("MANAGER", { userId: "77777777-7777-4777-8777-777777777777" });
+
+    await waitFor(() => expect(requests.at(-1)?.get("userId")).toBeNull());
+    expect(await screen.findByText("Forklift 3")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a person the server offers", async () => {
+    useCommonHandlers();
+    const requests: URLSearchParams[] = [];
+    server.use(
+      http.get("*/change-log", ({ request }) => {
+        requests.push(new URL(request.url).searchParams);
+        return page([entry]);
+      }),
+    );
+
+    renderPageAs("MANAGER", { userId: USER_ID });
+
+    expect(await screen.findByText("Forklift 3")).toBeInTheDocument();
+    expect(await screen.findAllByText("Dana Lee")).not.toHaveLength(0);
+    expect(requests.every((request) => request.get("userId") === USER_ID)).toBe(true);
   });
 
   it("still lists the changes when the filter choices fail to load", async () => {

@@ -3,6 +3,7 @@ import { Select } from "@/shared/ui/select";
 
 import { ALL_OPTION_VALUE } from "../constants";
 import { useChangeLogFilterOptions } from "../hooks/use-change-log";
+import { useDropUnavailableUser } from "../hooks/use-drop-unavailable-user";
 import { isChangeLogAction, isChangeLogEntityType } from "../search";
 import { getActionFilterOptions, getEntityTypeFilterOptions, getUserFilterOptions } from "../utils";
 
@@ -20,6 +21,7 @@ export const ChangeLogFilterBar = ({ filters }: ChangeLogFilterBarProps) => {
   const { search, range, hasActiveFilters, setRange, setAction, setEntityType, setUserId } =
     filters;
   const { data: options } = useChangeLogFilterOptions();
+  useDropUnavailableUser(search.userId, options, () => setUserId(undefined));
 
   return (
     <div className="flex flex-wrap items-center gap-3">
