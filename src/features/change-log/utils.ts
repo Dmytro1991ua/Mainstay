@@ -4,8 +4,14 @@ import { startCase } from "lodash";
 import { formatEnumLabel, formatMoney } from "@/shared/utils/formatters";
 
 import { FIELD_KINDS, FIELD_LABELS } from "./config";
-import { EMPTY_VALUE, HIDDEN_VALUE_TEXT } from "./constants";
+import {
+  DELETED_ACCOUNT_SUFFIX,
+  EMPTY_VALUE,
+  HIDDEN_VALUE_TEXT,
+  SYSTEM_ACTOR_LABEL,
+} from "./constants";
 
+import type { ChangeLogAction, ChangeLogEntry } from "./api/change-log-api";
 import type { ChangeValue, FieldKind } from "./types";
 
 const DATE_PATTERN = "MMM d, yyyy";
@@ -73,4 +79,41 @@ export const formatChangeValue = (field: string, value: unknown): ChangeValue =>
   }
 
   return formatScalar(kind, value);
+};
+
+type FieldChange = ChangeLogEntry["changes"][number];
+
+/** What to show for a field: the old value, the new one, or both, depending on the action. */
+export const getFieldChangeValues = (
+  action: ChangeLogAction,
+  { field, oldValue, newValue }: FieldChange,
+): { before?: ChangeValue; after?: ChangeValue } => {
+  // The server hides a password, so old and new would both read "hidden": show it once.
+  if (isSecretField(field)) return { after: formatChangeValue(field, newValue ?? oldValue) };
+
+  const before = formatChangeValue(field, oldValue);
+  const after = formatChangeValue(field, newValue);
+
+  switch (action) {
+    case "CREATE":
+      return { after };
+    case "DELETE":
+      return { before };
+    case "UPDATE":
+      return { before, after };
+    default: {
+      const unhandled: never = action;
+      return unhandled;
+    }
+  }
+};
+
+/** No user id and no name is a system change; a name without an id is a deleted account. */
+export const getActorLabel = ({
+  userId,
+  userName,
+}: Pick<ChangeLogEntry, "userId" | "userName">) => {
+  if (userName === null) return SYSTEM_ACTOR_LABEL;
+
+  return userId === null ? `${userName} ${DELETED_ACCOUNT_SUFFIX}` : userName;
 };

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatChangeValue, getFieldLabel, isSecretField } from "./utils";
+import {
+  formatChangeValue,
+  getActorLabel,
+  getFieldChangeValues,
+  getFieldLabel,
+  isSecretField,
+} from "./utils";
 
 const text = (value: string) => ({ type: "text", text: value });
 
@@ -90,5 +96,52 @@ describe("formatChangeValue", () => {
   it("shows a field it does not know as plain text", () => {
     expect(formatChangeValue("brandNewField", "ACTIVE")).toEqual(text("ACTIVE"));
     expect(formatChangeValue("brandNewField", 5)).toEqual(text("5"));
+  });
+});
+
+describe("getFieldChangeValues", () => {
+  const change = { field: "location", oldValue: "Dock A", newValue: "Dock B" };
+
+  it("shows both the old and the new value for an update", () => {
+    expect(getFieldChangeValues("UPDATE", change)).toEqual({
+      before: text("Dock A"),
+      after: text("Dock B"),
+    });
+  });
+
+  it("shows only the value that was set for a create", () => {
+    expect(getFieldChangeValues("CREATE", { ...change, oldValue: null })).toEqual({
+      after: text("Dock B"),
+    });
+  });
+
+  it("shows only the value that was removed for a delete", () => {
+    expect(getFieldChangeValues("DELETE", { ...change, newValue: null })).toEqual({
+      before: text("Dock A"),
+    });
+  });
+
+  it("shows a password once, hidden, whatever the action", () => {
+    expect(
+      getFieldChangeValues("UPDATE", {
+        field: "password",
+        oldValue: "[hidden]",
+        newValue: "[hidden]",
+      }),
+    ).toEqual({ after: text("Hidden") });
+  });
+});
+
+describe("getActorLabel", () => {
+  it("names the person who made the change", () => {
+    expect(getActorLabel({ userId: "u1", userName: "Dana" })).toBe("Dana");
+  });
+
+  it("calls a change with no person a system change", () => {
+    expect(getActorLabel({ userId: null, userName: null })).toBe("System");
+  });
+
+  it("keeps the name of a person whose account was deleted", () => {
+    expect(getActorLabel({ userId: null, userName: "Dana" })).toBe("Dana (account deleted)");
   });
 });
