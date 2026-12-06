@@ -56,6 +56,23 @@ describe("formatChangeValue", () => {
     expect(formatChangeValue("startedAt", noon)).toEqual(text("Jul 20, 2026, 12:00 PM"));
   });
 
+  it("writes a date without a time as the day that was entered, west of UTC too", () => {
+    const originalZone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+
+    try {
+      expect(formatChangeValue("workedOn", "2026-07-20T00:00:00.000Z")).toEqual(
+        text("Jul 20, 2026"),
+      );
+      expect(formatChangeValue("warrantyExpiresAt", "2026-07-20T00:00:00.000Z")).toEqual(
+        text("Jul 20, 2026"),
+      );
+    } finally {
+      if (originalZone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalZone;
+    }
+  });
+
   it("keeps a date it cannot read instead of failing", () => {
     expect(formatChangeValue("dueDate", "soon")).toEqual(text("soon"));
   });

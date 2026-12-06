@@ -1,6 +1,7 @@
 import { format, isValid } from "date-fns";
 import { startCase } from "lodash";
 
+import { formatCalendarDate } from "@/shared/ui/date-picker/utils";
 import { formatEnumLabel, formatMoney, formatUserName } from "@/shared/utils/formatters";
 
 import { ACTION_LABELS, ENTITY_TYPE_LABELS, FIELD_KINDS, FIELD_LABELS } from "./config";
@@ -43,6 +44,9 @@ const formatScalar = (kind: FieldKind, value: unknown): ChangeValue => {
       return toText(
         typeof value === "string" ? formatDateValue(value, DATE_PATTERN) : String(value),
       );
+    case "calendarDate":
+      // A day without a time is stored as midnight UTC: read the day, not the instant.
+      return toText(typeof value === "string" ? formatCalendarDate(value) : String(value));
     case "datetime":
       return toText(
         typeof value === "string" ? formatDateValue(value, DATE_TIME_PATTERN) : String(value),

@@ -7,6 +7,7 @@ export type FieldKind =
   | "text"
   | "enum"
   | "date"
+  | "calendarDate"
   | "datetime"
   | "money"
   | "number"
