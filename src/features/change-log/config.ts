@@ -73,7 +73,7 @@ export const FIELD_KINDS: Record<string, FieldKind> = {
   roles: "enum",
   installDate: "calendarDate",
   warrantyExpiresAt: "calendarDate",
-  dueDate: "date",
+  dueDate: "calendarDate",
   workedOn: "calendarDate",
   startedAt: "datetime",
   endedAt: "datetime",

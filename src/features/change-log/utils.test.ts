@@ -67,6 +67,9 @@ describe("formatChangeValue", () => {
       expect(formatChangeValue("warrantyExpiresAt", "2026-07-20T00:00:00.000Z")).toEqual(
         text("Jul 20, 2026"),
       );
+      expect(formatChangeValue("dueDate", "2026-07-20T00:00:00.000Z")).toEqual(
+        text("Jul 20, 2026"),
+      );
     } finally {
       if (originalZone === undefined) delete process.env.TZ;
       else process.env.TZ = originalZone;

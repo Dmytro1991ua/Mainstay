@@ -7,6 +7,7 @@ import { formatEnumLabel, formatMoney, formatUserName } from "@/shared/utils/for
 import { ACTION_LABELS, ENTITY_TYPE_LABELS, FIELD_KINDS, FIELD_LABELS } from "./config";
 import {
   ALL_OPTION_VALUE,
+  DATE_ONLY_PATTERN,
   DELETED_ACCOUNT_SUFFIX,
   EMPTY_VALUE,
   HIDDEN_VALUE_TEXT,
@@ -46,7 +47,11 @@ const formatScalar = (kind: FieldKind, value: unknown): ChangeValue => {
       );
     case "calendarDate":
       // A day without a time is stored as midnight UTC: read the day, not the instant.
-      return toText(typeof value === "string" ? formatCalendarDate(value) : String(value));
+      return toText(
+        typeof value === "string" && DATE_ONLY_PATTERN.test(value.slice(0, 10))
+          ? formatCalendarDate(value)
+          : String(value),
+      );
     case "datetime":
       return toText(
         typeof value === "string" ? formatDateValue(value, DATE_TIME_PATTERN) : String(value),
