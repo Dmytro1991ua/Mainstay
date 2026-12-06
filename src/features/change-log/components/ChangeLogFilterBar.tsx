@@ -12,7 +12,9 @@ type ChangeLogFilterBarProps = {
   filters: ReturnType<typeof useChangeLogFilters>;
 };
 
-const SELECT_WIDTH_CLASS = "w-full sm:w-44";
+// Two short selects share a phone row; the people select is wider and takes its own.
+const HALF_SELECT_WIDTH_CLASS = "w-[calc(50%-0.375rem)] sm:w-44";
+const FULL_SELECT_WIDTH_CLASS = "w-full sm:w-44";
 
 export const ChangeLogFilterBar = ({ filters }: ChangeLogFilterBarProps) => {
   const { search, range, hasActiveFilters, setRange, setAction, setEntityType, setUserId } =
@@ -24,7 +26,7 @@ export const ChangeLogFilterBar = ({ filters }: ChangeLogFilterBarProps) => {
       <div className="w-full sm:w-64">
         <DatePicker mode="range" selected={range} onSelect={setRange} placeholder="Last 30 days" />
       </div>
-      <div className={SELECT_WIDTH_CLASS}>
+      <div className={HALF_SELECT_WIDTH_CLASS}>
         <Select
           options={getActionFilterOptions(options?.actions)}
           value={search.action ?? ALL_OPTION_VALUE}
@@ -32,7 +34,7 @@ export const ChangeLogFilterBar = ({ filters }: ChangeLogFilterBarProps) => {
           disabled={!options}
         />
       </div>
-      <div className={SELECT_WIDTH_CLASS}>
+      <div className={HALF_SELECT_WIDTH_CLASS}>
         <Select
           options={getEntityTypeFilterOptions(options?.entityTypes)}
           value={search.entityType ?? ALL_OPTION_VALUE}
@@ -40,7 +42,7 @@ export const ChangeLogFilterBar = ({ filters }: ChangeLogFilterBarProps) => {
           disabled={!options}
         />
       </div>
-      <div className={SELECT_WIDTH_CLASS}>
+      <div className={FULL_SELECT_WIDTH_CLASS}>
         <Select
           options={getUserFilterOptions(options?.users)}
           value={search.userId ?? ALL_OPTION_VALUE}
