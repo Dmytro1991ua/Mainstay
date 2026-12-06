@@ -12,6 +12,9 @@ export const RowActions = (props: RowActionsProps) => {
     fn();
   };
 
+  // Nothing to show: render nothing, so a phone card can drop the empty actions strip.
+  if (!ACTION_SPECS.some(({ prop }) => props[prop])) return null;
+
   return (
     <div className="flex items-center justify-end gap-1">
       {ACTION_SPECS.map(({ prop, verb, icon: Icon, hoverClass }) => {
