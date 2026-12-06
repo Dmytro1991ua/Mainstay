@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+
+import { formatChangeValue, getFieldLabel, isSecretField } from "./utils";
+
+const text = (value: string) => ({ type: "text", text: value });
+
+describe("getFieldLabel", () => {
+  it("uses a readable label for a known field", () => {
+    expect(getFieldLabel("assignedTo")).toBe("Assignee");
+    expect(getFieldLabel("warrantyExpiresAt")).toBe("Warranty expires");
+  });
+
+  it("builds a label from the name of a field it does not know", () => {
+    expect(getFieldLabel("nextServiceWindow")).toBe("Next Service Window");
+  });
+});
+
+describe("formatChangeValue", () => {
+  it("shows a dash for a value that was not set", () => {
+    expect(formatChangeValue("location", null)).toEqual(text("—"));
+    expect(formatChangeValue("location", undefined)).toEqual(text("—"));
+  });
+
+  it("shows text, including text that looks like a code, as it was typed", () => {
+    expect(formatChangeValue("name", "UPS")).toEqual(text("UPS"));
+    expect(formatChangeValue("serialNumber", "HVAC-001")).toEqual(text("HVAC-001"));
+  });
+
+  it("turns a status or category code into a label", () => {
+    expect(formatChangeValue("status", "IN_PROGRESS")).toEqual(text("In Progress"));
+    expect(formatChangeValue("category", "IT_EQUIPMENT")).toEqual(text("IT Equipment"));
+  });
+
+  it("labels each role in a list", () => {
+    expect(formatChangeValue("roles", ["ADMIN", "TECHNICIAN"])).toEqual(text("Admin, Technician"));
+  });
+
+  it("writes money with a currency sign and two decimals", () => {
+    expect(formatChangeValue("unitCost", "12.5")).toEqual(text("$12.50"));
+    expect(formatChangeValue("hourlyRate", "1250.00")).toEqual(text("$1,250.00"));
+  });
+
+  it("writes a date and a timestamp in the local time zone", () => {
+    const noon = new Date(2026, 6, 20, 12, 0).toISOString();
+
+    expect(formatChangeValue("dueDate", noon)).toEqual(text("Jul 20, 2026"));
+    expect(formatChangeValue("startedAt", noon)).toEqual(text("Jul 20, 2026, 12:00 PM"));
+  });
+
+  it("keeps a date it cannot read instead of failing", () => {
+    expect(formatChangeValue("dueDate", "soon")).toEqual(text("soon"));
+  });
+
+  it("separates thousands in a number and writes a yes or no for a switch", () => {
+    expect(formatChangeValue("quantity", 1250)).toEqual(text("1,250"));
+    expect(formatChangeValue("quantity", 0)).toEqual(text("0"));
+    expect(formatChangeValue("isActive", false)).toEqual(text("No"));
+    expect(formatChangeValue("isActive", true)).toEqual(text("Yes"));
+  });
+
+  it("hands a person, asset, task or meter to the screen as a reference", () => {
+    expect(formatChangeValue("assignedTo", "u1")).toEqual({
+      type: "reference",
+      kind: "user",
+      id: "u1",
+    });
+    expect(formatChangeValue("assetId", "a1")).toEqual({
+      type: "reference",
+      kind: "asset",
+      id: "a1",
+    });
+    expect(formatChangeValue("taskId", "t1")).toEqual({
+      type: "reference",
+      kind: "task",
+      id: "t1",
+    });
+    expect(formatChangeValue("meterId", "m1")).toEqual({
+      type: "reference",
+      kind: "meter",
+      id: "m1",
+    });
+  });
+
+  it("never shows what the server hid", () => {
+    expect(formatChangeValue("password", "[hidden]")).toEqual(text("Hidden"));
+    expect(isSecretField("password")).toBe(true);
+    expect(isSecretField("email")).toBe(false);
+  });
+
+  it("shows a field it does not know as plain text", () => {
+    expect(formatChangeValue("brandNewField", "ACTIVE")).toEqual(text("ACTIVE"));
+    expect(formatChangeValue("brandNewField", 5)).toEqual(text("5"));
+  });
+});
