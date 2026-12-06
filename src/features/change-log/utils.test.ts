@@ -157,6 +157,13 @@ describe("getActorLabel", () => {
     expect(getActorLabel({ userId: "u1", userName: "Dana" })).toBe("Dana");
   });
 
+  it("writes a user name the way the rest of the app does", () => {
+    expect(getActorLabel({ userId: "u1", userName: "dana_lee" })).toBe("Dana Lee");
+    expect(getActorLabel({ userId: null, userName: "dana_lee" })).toBe(
+      "Dana Lee (account deleted)",
+    );
+  });
+
   it("calls a change with no person a system change", () => {
     expect(getActorLabel({ userId: null, userName: null })).toBe("System");
   });

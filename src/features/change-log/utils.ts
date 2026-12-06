@@ -120,7 +120,9 @@ export const getActorLabel = ({
 }: Pick<ChangeLogEntry, "userId" | "userName">) => {
   if (userName === null) return SYSTEM_ACTOR_LABEL;
 
-  return userId === null ? `${userName} ${DELETED_ACCOUNT_SUFFIX}` : userName;
+  const displayName = formatUserName(userName);
+
+  return userId === null ? `${displayName} ${DELETED_ACCOUNT_SUFFIX}` : displayName;
 };
 
 type FilterOption = { label: string; value: string };
