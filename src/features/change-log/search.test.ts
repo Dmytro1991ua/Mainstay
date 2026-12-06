@@ -29,6 +29,13 @@ describe("validateChangeLogSearch", () => {
     ).toEqual({ to: "2026-12-31" });
   });
 
+  it("puts a reversed date range the right way round", () => {
+    expect(validateChangeLogSearch({ from: "2026-12-05", to: "2026-12-01" })).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-05",
+    });
+  });
+
   it("accepts an empty address", () => {
     expect(validateChangeLogSearch({})).toEqual({});
   });

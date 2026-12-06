@@ -10,7 +10,12 @@ import { EntityName } from "./EntityName";
 
 import type { ChangeLogEntry } from "../api/change-log-api";
 
-export const ChangeLogEntryRow = ({ entry }: { entry: ChangeLogEntry }) => {
+type ChangeLogEntryRowProps = {
+  entry: ChangeLogEntry;
+  isRecordDeleted: boolean;
+};
+
+export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowProps) => {
   const { action, entityType, entityId, entityLabel, createdAt, changes } = entry;
   const { visibleChanges, hiddenCount, canCollapse, isExpanded, toggleExpanded } =
     useChangeLogEntry(entry);
@@ -35,6 +40,7 @@ export const ChangeLogEntryRow = ({ entry }: { entry: ChangeLogEntry }) => {
             entityType={entityType}
             entityId={entityId}
             entityLabel={entityLabel}
+            isRecordDeleted={isRecordDeleted}
           />
         </span>
       </div>

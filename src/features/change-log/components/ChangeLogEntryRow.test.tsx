@@ -37,7 +37,7 @@ const entry = (overrides: Partial<ChangeLogEntry> = {}): ChangeLogEntry => ({
   ...overrides,
 });
 
-const renderRow = (value: ChangeLogEntry) => {
+const renderRow = (value: ChangeLogEntry, isRecordDeleted = false) => {
   useAuthStore
     .getState()
     .setSession("token", { id: "me", roles: ["MANAGER"] } as Parameters<
@@ -60,7 +60,7 @@ const renderRow = (value: ChangeLogEntry) => {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <ChangeLogEntryRow entry={value} />
+      <ChangeLogEntryRow entry={value} isRecordDeleted={isRecordDeleted} />
     </QueryClientProvider>,
   );
 };
@@ -87,6 +87,13 @@ describe("ChangeLogEntryRow", () => {
     );
 
     expect(screen.getByText("Deleted")).toBeInTheDocument();
+    expect(screen.getByText("Forklift 3")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Forklift 3" })).not.toBeInTheDocument();
+  });
+
+  it("does not link a record that a later change deleted", () => {
+    renderRow(entry(), true);
+
     expect(screen.getByText("Forklift 3")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Forklift 3" })).not.toBeInTheDocument();
   });

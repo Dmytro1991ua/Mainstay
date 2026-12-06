@@ -71,6 +71,11 @@ export const ChangeLogList = ({
     );
   }
 
+  // Newest first: a record's delete entry is always loaded before its older entries.
+  const deletedRecordIds = new Set(
+    entries.filter(({ action }) => action === "DELETE").map(({ entityId }) => entityId),
+  );
+
   return (
     <div
       id={scrollId}
@@ -85,7 +90,11 @@ export const ChangeLogList = ({
         style={{ overflow: "visible" }}
       >
         {entries.map((entry) => (
-          <ChangeLogEntryRow key={entry.id} entry={entry} />
+          <ChangeLogEntryRow
+            key={entry.id}
+            entry={entry}
+            isRecordDeleted={deletedRecordIds.has(entry.entityId)}
+          />
         ))}
       </InfiniteScroll>
     </div>

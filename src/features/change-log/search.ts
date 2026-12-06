@@ -20,5 +20,11 @@ const searchSchema = z.object({
   to: z.string().regex(DATE_ONLY_PATTERN).optional().catch(undefined),
 });
 
-export const validateChangeLogSearch = (raw: Record<string, unknown>): ChangeLogFilters =>
-  searchSchema.parse(raw);
+export const validateChangeLogSearch = (raw: Record<string, unknown>): ChangeLogFilters => {
+  const search = searchSchema.parse(raw);
+
+  // The server refuses a range that ends before it starts; typed by hand, it means the other way round.
+  return search.from && search.to && search.from > search.to
+    ? { ...search, from: search.to, to: search.from }
+    : search;
+};

@@ -6,13 +6,25 @@ import type { ChangeLogEntry } from "../api/change-log-api";
 
 const LINK_CLASS = "text-accent hover:underline";
 
-type EntityNameProps = Pick<ChangeLogEntry, "action" | "entityType" | "entityId" | "entityLabel">;
+type EntityNameProps = Pick<
+  ChangeLogEntry,
+  "action" | "entityType" | "entityId" | "entityLabel"
+> & {
+  /** A newer entry in the log shows this record was deleted, so its page is gone. */
+  isRecordDeleted: boolean;
+};
 
 /** The record's name, linking to its page while it still exists and has one. */
-export const EntityName = ({ action, entityType, entityId, entityLabel }: EntityNameProps) => {
+export const EntityName = ({
+  action,
+  entityType,
+  entityId,
+  entityLabel,
+  isRecordDeleted,
+}: EntityNameProps) => {
   const name = entityLabel ?? ENTITY_TYPE_LABELS[entityType];
 
-  if (action === "DELETE") return <span>{name}</span>;
+  if (action === "DELETE" || isRecordDeleted) return <span>{name}</span>;
 
   switch (entityType) {
     case "ASSET":

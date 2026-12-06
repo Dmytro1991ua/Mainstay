@@ -112,6 +112,21 @@ describe("change log page", () => {
     expect(screen.getByText(/Not recorded: reorders/)).toBeInTheDocument();
   });
 
+  it("stops linking a record once the log shows it was deleted", async () => {
+    useCommonHandlers();
+    const deleted: ChangeLogEntry = { ...entry, id: "e3", action: "DELETE", entityLabel: "Gone" };
+    const older: ChangeLogEntry = { ...entry, id: "e2", entityLabel: "Gone" };
+    server.use(
+      http.get("*/change-log", () => page([deleted, older, { ...entry, entityId: "a2" }])),
+    );
+
+    renderPageAs("MANAGER");
+
+    expect(await screen.findAllByText("Gone")).toHaveLength(2);
+    expect(screen.queryByRole("link", { name: "Gone" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Forklift 3" })).toBeInTheDocument();
+  });
+
   it("offers a retry when the log fails to load", async () => {
     useCommonHandlers();
     let shouldFail = true;
