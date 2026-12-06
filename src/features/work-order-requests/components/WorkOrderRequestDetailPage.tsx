@@ -1,9 +1,6 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-
 import { useAuthStore } from "@/shared/stores/auth-store";
-import { Button } from "@/shared/ui/button";
+import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
-import { EmptyState } from "@/shared/ui/empty-state";
 
 import { useWorkOrderRequestQuery } from "../hooks/use-work-order-requests";
 import { useWorkOrderTriage } from "../hooks/use-work-order-triage";
@@ -21,7 +18,7 @@ const SKELETON_KEYS = ["Status", "Priority", "Category", "Requested by", "Asset"
 type WorkOrderRequestDetailPageProps = { requestId: string };
 
 export const WorkOrderRequestDetailPage = ({ requestId }: WorkOrderRequestDetailPageProps) => {
-  const { data: request, isPending, isError, refetch } = useWorkOrderRequestQuery(requestId);
+  const { data: request, isPending, isError, error, refetch } = useWorkOrderRequestQuery(requestId);
 
   const canManage =
     useAuthStore((s) => s.user)?.roles.some((r) => r === "ADMIN" || r === "MANAGER") ?? false;
@@ -54,23 +51,12 @@ export const WorkOrderRequestDetailPage = ({ requestId }: WorkOrderRequestDetail
 
   if (isError || !request) {
     return (
-      <div className="flex flex-1 flex-col gap-4 min-h-0">
-        <DetailShell backTo="/work-order-requests" title="Request not found" fields={[]} />
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
-          <EmptyState
-            icon={AlertTriangle}
-            message="Request not found"
-            description="This request may have been removed or doesn't exist."
-            variant="red"
-            action={
-              <Button onClick={() => refetch()}>
-                <RotateCcw className="size-3.5" />
-                Retry
-              </Button>
-            }
-          />
-        </div>
-      </div>
+      <DetailLoadError
+        backTo="/work-order-requests"
+        recordName="request"
+        error={error}
+        onRetry={refetch}
+      />
     );
   }
 

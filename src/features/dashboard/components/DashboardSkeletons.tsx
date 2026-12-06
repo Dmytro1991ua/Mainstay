@@ -14,10 +14,10 @@ export const SkeletonStatsGrid = ({ count = 5 }: { count?: number }) => (
         key={i}
         className="rounded-xl border border-border border-l-4 border-l-accent bg-panel p-5 shadow-card"
       >
-        <div className="flex items-start gap-4">
+        <div className="flex flex-col items-start gap-3 xl:flex-row xl:gap-4">
           <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3.5 w-24" />
+          <div className="w-full flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-24 max-w-full" />
             <Skeleton className="h-7 w-16" />
           </div>
         </div>

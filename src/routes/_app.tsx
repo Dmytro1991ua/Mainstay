@@ -7,17 +7,22 @@ import { useAuthStore } from "@/shared/stores/auth-store";
 import { CommandMenu } from "./-components/command-menu/CommandMenu";
 import { CommandMenuProvider } from "./-components/command-menu/provider";
 import { Header } from "./-components/header/Header";
+import { MobileNav } from "./-components/sidebar/MobileNav";
 import { Sidebar } from "./-components/sidebar/Sidebar";
+import { useNavDrawer } from "./-components/sidebar/use-nav-drawer";
 
 const AppLayout = () => {
   useSyncRoles();
 
+  const { isNavOpen, openNav, setNavOpen } = useNavDrawer();
+
   return (
     <CommandMenuProvider>
-      <div className={cn("flex h-screen overflow-hidden")}>
+      <div className={cn("flex h-dvh overflow-hidden")}>
         <Sidebar />
+        <MobileNav open={isNavOpen} onOpenChange={setNavOpen} />
         <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden")}>
-          <Header />
+          <Header onOpenNav={openNav} />
           <main
             className={cn("flex flex-col flex-1 overflow-hidden p-pad")}
             style={{
@@ -28,7 +33,7 @@ const AppLayout = () => {
           </main>
         </div>
       </div>
-      <CommandMenu />
+      <CommandMenu onOpenNav={openNav} />
     </CommandMenuProvider>
   );
 };

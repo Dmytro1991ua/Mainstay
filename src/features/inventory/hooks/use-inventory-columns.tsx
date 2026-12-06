@@ -38,6 +38,7 @@ export const useInventoryColumns = ({
           aria-label="Select row"
         />
       ),
+      enableHiding: false,
       enableSorting: false,
       enableResizing: false,
       size: 40,

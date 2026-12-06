@@ -3,25 +3,28 @@ import { LogOut, Moon, PanelLeft, Sun } from "lucide-react";
 import { useMemo } from "react";
 
 import { useLogout } from "@/features/auth";
+import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { useUiStore } from "@/shared/stores/ui-store";
 import type { CommandItem } from "@/shared/ui/command-menu";
 
 import { getVisibleNavItems } from "../nav-config";
+import { DESKTOP_MEDIA_QUERY } from "../sidebar/constants";
 
 import { COMMAND_GROUP } from "./constants";
 
 /**
  * Assembles the ⌘K palette's searchable set from the same role-filtered nav
  * config the sidebar uses, plus a few workspace actions, binding each to a real
- * effect (navigate / toggle theme / toggle sidebar / log out). New sources
+ * effect (navigate / toggle theme / toggle sidebar or open the drawer / log out). New sources
  * (inventory items, tasks, users) slot in here as extra groups.
  *
  * Every dependency is referentially stable (router `navigate`, zustand actions,
  * react-query `mutate`) except the values the labels actually depend on, so the
  * memoized array only changes when the visible items genuinely change.
  */
-export const useCommandItems = (): CommandItem[] => {
+export const useCommandItems = (onOpenNav: () => void): CommandItem[] => {
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
   const navigate = useNavigate();
   const { mutate: signOut } = useLogout();
   const roles = useAuthStore((s) => s.user?.roles);
@@ -42,6 +45,8 @@ export const useCommandItems = (): CommandItem[] => {
     }));
 
     const nextTheme = themePreference === "dark" ? "light" : "dark";
+    const desktopSidebarLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    const sidebarLabel = isDesktop ? desktopSidebarLabel : "Open navigation";
     const actions: CommandItem[] = [
       {
         id: "action:theme",
@@ -53,11 +58,11 @@ export const useCommandItems = (): CommandItem[] => {
       },
       {
         id: "action:sidebar",
-        label: collapsed ? "Expand sidebar" : "Collapse sidebar",
+        label: sidebarLabel,
         group: COMMAND_GROUP.ACTIONS,
         icon: PanelLeft,
-        keywords: "toggle nav rail",
-        onSelect: toggleSidebar,
+        keywords: "toggle sidebar nav rail menu",
+        onSelect: isDesktop ? toggleSidebar : onOpenNav,
       },
       {
         id: "action:logout",
@@ -70,5 +75,15 @@ export const useCommandItems = (): CommandItem[] => {
     ];
 
     return [...nav, ...actions];
-  }, [roles, themePreference, collapsed, navigate, setThemePreference, toggleSidebar, signOut]);
+  }, [
+    roles,
+    themePreference,
+    collapsed,
+    isDesktop,
+    onOpenNav,
+    navigate,
+    setThemePreference,
+    toggleSidebar,
+    signOut,
+  ]);
 };

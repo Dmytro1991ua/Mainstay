@@ -1,7 +1,7 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, CalendarClock } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/shared/ui/button";
+import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
 import { ConfirmDialog } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -19,6 +19,7 @@ export const RecurringTaskDetailPage = ({ scheduleId }: RecurringTaskDetailPageP
     schedule,
     isPending,
     isError,
+    error,
     refetch,
     canManage,
     canDelete,
@@ -38,6 +39,21 @@ export const RecurringTaskDetailPage = ({ scheduleId }: RecurringTaskDetailPageP
 
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  if (!canManage) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <DetailShell backTo="/recurring-tasks" title="Schedule" fields={[]} />
+        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
+          <EmptyState
+            icon={CalendarClock}
+            message="Managers only"
+            description="Schedules are available to admins and managers."
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (isPending) {
     return (
       <DetailShell
@@ -52,23 +68,12 @@ export const RecurringTaskDetailPage = ({ scheduleId }: RecurringTaskDetailPageP
 
   if (isError || !schedule) {
     return (
-      <div className="flex flex-1 flex-col gap-4 min-h-0">
-        <DetailShell backTo="/recurring-tasks" title="Schedule not found" fields={[]} />
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
-          <EmptyState
-            icon={AlertTriangle}
-            message="Schedule not found"
-            description="This schedule may have been deleted or doesn't exist."
-            variant="red"
-            action={
-              <Button onClick={() => refetch()}>
-                <RotateCcw className="size-3.5" />
-                Retry
-              </Button>
-            }
-          />
-        </div>
-      </div>
+      <DetailLoadError
+        backTo="/recurring-tasks"
+        recordName="schedule"
+        error={error}
+        onRetry={refetch}
+      />
     );
   }
 

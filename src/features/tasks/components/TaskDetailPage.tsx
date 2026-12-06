@@ -1,9 +1,6 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-
 import { TaskTimeCard } from "@/features/time-tracking";
-import { Button } from "@/shared/ui/button";
+import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
-import { EmptyState } from "@/shared/ui/empty-state";
 
 import { getTaskDetailFields, TERMINAL_BANNERS } from "../config";
 import { useTaskCancel } from "../hooks/use-task-cancel";
@@ -35,6 +32,7 @@ export const TaskDetailPage = ({ taskId }: TaskDetailPageProps) => {
     task,
     isPending,
     isError,
+    error,
     refetch,
     isTerminal,
     canManage,
@@ -69,25 +67,7 @@ export const TaskDetailPage = ({ taskId }: TaskDetailPageProps) => {
   }
 
   if (isError || !task) {
-    return (
-      <div className="flex flex-1 flex-col gap-4 min-h-0">
-        <DetailShell backTo="/tasks" title="Task not found" fields={[]} />
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
-          <EmptyState
-            icon={AlertTriangle}
-            message="Task not found"
-            description="This task may have been deleted or doesn't exist."
-            variant="red"
-            action={
-              <Button onClick={() => refetch()}>
-                <RotateCcw className="size-3.5" />
-                Retry
-              </Button>
-            }
-          />
-        </div>
-      </div>
-    );
+    return <DetailLoadError backTo="/tasks" recordName="task" error={error} onRetry={refetch} />;
   }
 
   const terminalBanner = TERMINAL_BANNERS[task.status] ?? null;

@@ -42,6 +42,7 @@ export const useUserColumns = ({
         aria-label="Select row"
       />
     ),
+    enableHiding: false,
     enableSorting: false,
     enableResizing: false,
     size: 40,
@@ -117,6 +118,7 @@ export const useUserColumns = ({
   {
     id: "actions",
     header: "",
+    enableHiding: false,
     enableSorting: false,
     size: 80,
     cell: ({ row }) => (

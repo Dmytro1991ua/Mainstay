@@ -64,10 +64,23 @@ export const DataTableHeader = <TData,>({
   isScrolled,
 }: DataTableHeaderProps<TData>) => {
   "use no memo";
+  // Cards have no header row; only its controls (select all, sorting) are kept on narrow screens.
+  const hasCardControls = table
+    .getVisibleLeafColumns()
+    .some((column) => column.id === "select" || column.getCanSort());
+
   return (
-    <thead>
+    <thead
+      className={cn(
+        "max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:block",
+        !hasCardControls && "max-sm:hidden",
+      )}
+    >
       {table.getHeaderGroups().map((headerGroup) => (
-        <tr key={headerGroup.id}>
+        <tr
+          key={headerGroup.id}
+          className="max-sm:flex max-sm:items-center max-sm:gap-4 max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:border-b max-sm:border-border max-sm:bg-panel-2 max-sm:px-3 max-sm:py-1"
+        >
           {headerGroup.headers.map((header) => {
             const canResize = enableColumnResizing && header.column.getCanResize();
 
@@ -81,6 +94,11 @@ export const DataTableHeader = <TData,>({
                   isScrolled && "shadow-[0_4px_6px_-2px_rgb(0_0_0/0.08)]",
                   (header.column.columnDef.meta as { headerClassName?: string } | undefined)
                     ?.headerClassName ?? "px-3 text-left",
+                  "max-sm:static max-sm:w-auto! max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:py-1.5 max-sm:shadow-none",
+                  !header.column.getCanSort() && header.column.id !== "select" && "max-sm:hidden",
+                  // Without its column the "select all" checkbox needs a visible name.
+                  header.column.id === "select" &&
+                    "max-sm:flex max-sm:shrink-0 max-sm:items-center max-sm:gap-2 max-sm:after:content-['All']",
                 )}
               >
                 <HeaderCellContent header={header} />
@@ -94,7 +112,7 @@ export const DataTableHeader = <TData,>({
                     onKeyDown={makeResizeKeyHandler(header, table)}
                     className={cn(
                       "absolute top-0 right-0 h-full w-1 cursor-col-resize touch-none select-none outline-none",
-                      "hover:bg-accent/40 focus-visible:bg-accent/40",
+                      "hover:bg-accent/40 focus-visible:bg-accent/40 max-sm:hidden",
                       header.column.getIsResizing() && "bg-accent",
                     )}
                   />

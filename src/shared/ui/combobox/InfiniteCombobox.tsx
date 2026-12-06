@@ -122,7 +122,9 @@ export const InfiniteCombobox = ({
         <PopoverPrimitive.Content
           align="start"
           sideOffset={4}
+          collisionPadding={8}
           className={cn(
+            "flex max-h-(--radix-popover-content-available-height) flex-col",
             "z-50 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-xl border border-border bg-panel text-text shadow-card-lg",
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
@@ -142,8 +144,9 @@ export const InfiniteCombobox = ({
 
           <div
             id={scrollContainerId}
-            className="max-h-52 overflow-y-auto p-1.5"
+            className="max-h-52 min-h-0 overflow-y-auto p-1.5"
             onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
           >
             {search ? (
               <>

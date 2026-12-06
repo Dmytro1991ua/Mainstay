@@ -94,6 +94,8 @@ export const useNotifications = (params: UseNotificationsOptions = {}) => {
   return {
     notifications,
     isLoading: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
     hasNextPage: query.hasNextPage,
     fetchNextPage: query.fetchNextPage,
     isFetchingNextPage: query.isFetchingNextPage,

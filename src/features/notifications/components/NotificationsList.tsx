@@ -1,7 +1,8 @@
-import { Bell, Trash2 } from "lucide-react";
+import { AlertTriangle, Bell, RotateCcw, Trash2 } from "lucide-react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 
@@ -18,6 +19,8 @@ export const NotificationsList = () => {
     setActiveTab,
     notifications,
     isLoading,
+    isError,
+    refetch,
     hasNextPage,
     fetchNextPage,
     markRead,
@@ -38,6 +41,23 @@ export const NotificationsList = () => {
         </div>
       );
     }
+    // A failed later page or refetch keeps the rows already on screen.
+    if (isError && notifications.length === 0) {
+      return (
+        <EmptyState
+          icon={AlertTriangle}
+          message="Couldn't load notifications"
+          description="The server didn't respond."
+          variant="red"
+          action={
+            <Button onClick={() => refetch()}>
+              <RotateCcw className="size-3.5" />
+              Retry
+            </Button>
+          }
+        />
+      );
+    }
     if (notifications.length === 0) {
       return (
         <EmptyState
@@ -51,7 +71,7 @@ export const NotificationsList = () => {
     return (
       <div
         id={scrollId}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel"
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel short:h-80 short:flex-none"
       >
         <InfiniteScroll
           dataLength={notifications.length}
@@ -77,14 +97,14 @@ export const NotificationsList = () => {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex gap-0.5 rounded-[10px] border border-border-2 bg-panel p-1">
+        <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] border border-border-2 bg-panel p-1">
           {FILTER_TABS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
               onClick={() => setActiveTab(key)}
               className={cn(
-                "rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                "shrink-0 rounded-[7px] px-3 py-1.5 text-[12.5px] whitespace-nowrap font-medium transition-colors",
                 activeTab === key
                   ? "bg-accent text-white shadow-sm"
                   : "text-text-2 hover:bg-panel-2 hover:text-text",

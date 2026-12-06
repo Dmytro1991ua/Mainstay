@@ -13,7 +13,13 @@ export const useRecurringTaskDetail = (scheduleId: string) => {
   const canManage = roles.includes("ADMIN") || roles.includes("MANAGER");
   const canDelete = roles.includes("ADMIN");
 
-  const { data: schedule, isPending, isError, refetch } = useRecurringTaskQuery(scheduleId);
+  const {
+    data: schedule,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useRecurringTaskQuery(scheduleId, { enabled: canManage });
 
   const { sheetMode, form, openEdit, closeSheet, handleSave, isSaving } = useRecurringTaskForm();
 
@@ -24,6 +30,7 @@ export const useRecurringTaskDetail = (scheduleId: string) => {
     schedule,
     isPending,
     isError,
+    error,
     refetch,
     canManage,
     canDelete,

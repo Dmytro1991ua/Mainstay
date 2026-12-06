@@ -15,7 +15,8 @@ export const Avatar = ({ initials, src, className, alt = "Avatar", title }: Avat
         src={src}
         alt={alt}
         title={title}
-        className={cn("size-8 shrink-0 rounded-full object-cover", className)}
+        // White keeps dark artwork with a transparent background visible on the dark theme.
+        className={cn("size-8 shrink-0 rounded-full bg-white object-cover", className)}
       />
     );
   }

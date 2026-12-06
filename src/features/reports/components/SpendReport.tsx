@@ -81,7 +81,7 @@ export const SpendReport = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-64">
+        <div className="w-full sm:w-64">
           <DatePicker
             mode="range"
             selected={range}
@@ -89,7 +89,7 @@ export const SpendReport = () => {
             placeholder="Pick a date range"
           />
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-40">
           <Select
             options={GROUP_BY_OPTIONS}
             value={groupBy}

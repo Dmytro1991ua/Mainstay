@@ -1,8 +1,10 @@
 import { AlertTriangle, Inbox } from "lucide-react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
+import { cn } from "@/shared/lib/utils";
 import { EmptyState } from "@/shared/ui/empty-state";
 
+import { CARD_TABLE_CLASS } from "./card-layout";
 import { DataTableBody } from "./DataTableBody";
 import { DataTableFetchRows } from "./DataTableFetchRows";
 import { DataTableHeader } from "./DataTableHeader";
@@ -11,6 +13,8 @@ import { DataTableSkeleton } from "./DataTableSkeleton";
 import type { RowHighlightInfo } from "./types";
 import type { Table } from "@tanstack/react-table";
 import type { ReactNode } from "react";
+
+const TABLE_CLASS = cn("w-full min-w-max border-collapse text-sm", CARD_TABLE_CLASS);
 
 type DataTableContentProps<TData> = {
   table: Table<TData>;
@@ -61,7 +65,7 @@ export const DataTableContent = <TData,>({
 
   if (isPending) {
     return (
-      <table className="w-full min-w-max border-collapse text-sm">
+      <table className={TABLE_CLASS}>
         {header}
         <DataTableSkeleton colCount={colCount} />
       </table>
@@ -100,7 +104,7 @@ export const DataTableContent = <TData,>({
       scrollableTarget={scrollContainerId}
       style={{ overflow: "visible" }}
     >
-      <table className="w-full min-w-max border-collapse text-sm">
+      <table className={TABLE_CLASS}>
         {header}
         <DataTableBody
           table={table}

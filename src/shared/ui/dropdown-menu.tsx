@@ -18,7 +18,8 @@ export function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[210px] overflow-hidden rounded-xl border border-border bg-panel p-1.5 text-text shadow-lg",
+          "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[210px] overflow-x-hidden overflow-y-auto",
+          "rounded-xl border border-border bg-panel p-1.5 text-text shadow-lg",
           "origin-[--radix-dropdown-menu-content-transform-origin]",
           className,
         )}

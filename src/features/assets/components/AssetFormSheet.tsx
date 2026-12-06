@@ -52,9 +52,9 @@ export const AssetFormSheet = ({
         />
       }
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ASSET_FORM_FIELDS.map((field) => (
-          <div key={field.name} className={field.colSpan === 2 ? "col-span-2" : undefined}>
+          <div key={field.name} className={field.colSpan === 2 ? "sm:col-span-2" : undefined}>
             {field.select ? (
               <Controller
                 name={field.name}

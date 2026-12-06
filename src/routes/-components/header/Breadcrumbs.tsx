@@ -14,8 +14,14 @@ export function Breadcrumbs() {
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
           return (
-            <li key={crumb.to ?? crumb.label} className="flex items-center gap-1.5">
-              {index > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-3" />}
+            // On phones only the current page is shown; the parents don't fit next to the header buttons.
+            <li
+              key={crumb.to ?? crumb.label}
+              className={cn("min-w-0 items-center gap-1.5", isLast ? "flex" : "hidden sm:flex")}
+            >
+              {index > 0 && (
+                <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-text-3 sm:block" />
+              )}
               {crumb.to && !isLast ? (
                 <Link
                   to={crumb.to}

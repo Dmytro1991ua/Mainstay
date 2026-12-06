@@ -38,7 +38,7 @@ export const TimeEntryItem = ({ entry, canDelete, onDelete }: TimeEntryItemProps
       <button
         type="button"
         onClick={() => onDelete(entry)}
-        className="flex size-6 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
+        className="flex size-6 pointer-coarse:size-9 shrink-0 items-center justify-center rounded text-text-3 transition-colors hover:bg-red-soft hover:text-red"
         aria-label="Delete time entry"
       >
         <Trash2 className="size-3.5" />

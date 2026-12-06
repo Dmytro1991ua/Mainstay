@@ -27,16 +27,16 @@ export const UserMenu = () => {
         <button
           type="button"
           className={cn(
-            "flex items-center gap-2 rounded-lg border border-border-2 bg-panel py-1 pr-2 pl-1 text-left outline-none",
+            "flex items-center gap-2 rounded-lg border border-border-2 bg-panel p-1 text-left outline-none md:pr-2",
             "transition-colors hover:bg-panel-2 focus-visible:ring-2 focus-visible:ring-ring/50",
             "aria-expanded:bg-panel-2",
           )}
         >
           <Avatar initials={initials} src={user?.avatarUrl ?? undefined} className="size-7" />
-          <span className="hidden max-w-30 truncate text-[13px] font-medium text-text sm:block">
+          <span className="hidden max-w-30 truncate text-[13px] font-medium text-text md:block">
             {displayName}
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-text-3" />
+          <ChevronDown className="hidden h-4 w-4 shrink-0 text-text-3 md:block" />
         </button>
       </DropdownMenuTrigger>
 

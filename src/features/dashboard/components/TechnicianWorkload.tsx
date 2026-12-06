@@ -14,7 +14,9 @@ export const TechnicianWorkload = ({ technicians }: { technicians: Technician[] 
       {technicians.map((t) => (
         <li key={t.id} className="flex items-center gap-3 py-2.5">
           <Initials name={t.userName} />
-          <span className="flex-1 text-sm font-medium text-text">{t.userName}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">
+            {t.userName}
+          </span>
           <div className="flex items-center gap-2 text-xs">
             <span className="text-text-2">{t.openTasks} open</span>
             {t.overdueTasks > 0 && (

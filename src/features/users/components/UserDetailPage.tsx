@@ -1,8 +1,5 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
-
-import { Button } from "@/shared/ui/button";
+import { DetailLoadError } from "@/shared/ui/detail-load-error";
 import { DetailShell } from "@/shared/ui/detail-shell";
-import { EmptyState } from "@/shared/ui/empty-state";
 
 import { getUserDetailFields } from "../config";
 import { useHourlyRateForm } from "../hooks/use-hourly-rate-form";
@@ -22,6 +19,7 @@ export const UserDetailPage = ({ userId }: UserDetailPageProps) => {
     user,
     isPending,
     isError,
+    error,
     refetch,
     canManageUser,
     canSetHourlyRate,
@@ -47,25 +45,7 @@ export const UserDetailPage = ({ userId }: UserDetailPageProps) => {
   }
 
   if (isError || !user) {
-    return (
-      <div className="flex flex-1 flex-col gap-4 min-h-0">
-        <DetailShell backTo="/users" title="User not found" fields={[]} />
-        <div className="flex flex-1 items-center justify-center rounded-xl border border-border bg-panel p-6 shadow-card">
-          <EmptyState
-            icon={AlertTriangle}
-            message="User not found"
-            description="This user may have been deleted or doesn't exist."
-            variant="red"
-            action={
-              <Button onClick={() => refetch()}>
-                <RotateCcw className="size-3.5" />
-                Retry
-              </Button>
-            }
-          />
-        </div>
-      </div>
-    );
+    return <DetailLoadError backTo="/users" recordName="user" error={error} onRetry={refetch} />;
   }
 
   return (
