@@ -965,6 +965,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/change-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who changed what, newest first. ADMIN/MANAGER only. Paginated; filter by `action`, `entityType`, `entityId`, `userId` and a `from`/`to` date range (a plain `to` date includes that day). Each entry lists the changed fields with old and new values; passwords show as `[hidden]`. Item stock also changes when a task uses parts or a reorder is received. Those are recorded on the part usage and the reorder, not here, so an item's quantity can differ between two entries. */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    limit?: number;
+                    action?: "CREATE" | "UPDATE" | "DELETE";
+                    entityType?: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM";
+                    entityId?: string;
+                    userId?: string;
+                    from?: string | null;
+                    to?: string | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated change log entries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeLogListResponse"];
+                    };
+                };
+                /** @description Invalid filter, or `from` after `to` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADMIN or MANAGER role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/change-log/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Actions, entity types and users that appear in the change log, to fill filter dropdowns. ADMIN/MANAGER only. Deleted users are not listed. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Available filter values */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeLogFiltersResponse"];
+                    };
+                };
+                /** @description ADMIN or MANAGER role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checklist-templates": {
         parameters: {
             query?: never;
@@ -2657,7 +2765,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lifetime reliability report, one row per asset: total/open/overdue/completed task counts, total parts consumed, logged labor (minutes, cost at the rates logged, and the unrated minutes that are not costed), and average completion time in days. Paginated; searchable by name/serial/location; filterable by category and status; sortable by any computed metric (defaults to most-worked first). ADMIN/MANAGER only. */
+        /** @description Lifetime reliability report, one row per asset: total/open/overdue/completed task counts, total parts consumed, logged labor (minutes, cost at the rates logged, and the unrated minutes that are not costed), downtime since the asset was registered (downtime minutes, breakdown count, availability %, and mean time to repair; a retired asset is measured up to now), and average completion time in days. Paginated; searchable by name/serial/location; filterable by category and status; sortable by any computed metric (defaults to most-worked first). ADMIN/MANAGER only. */
         get: {
             parameters: {
                 query?: {
@@ -2666,7 +2774,7 @@ export interface paths {
                     search?: string;
                     category?: "HVAC" | "ELECTRICAL" | "PLUMBING" | "MECHANICAL" | "VEHICLE" | "IT_EQUIPMENT" | "SAFETY_SYSTEM" | "BUILDING";
                     status?: "OPERATIONAL" | "DOWN" | "RETIRED";
-                    sortBy?: "totalTasks" | "openTasks" | "overdueTasks" | "completedTasks" | "partsConsumed" | "laborMinutes" | "laborCost" | "avgCompletionDays" | "name";
+                    sortBy?: "totalTasks" | "openTasks" | "overdueTasks" | "completedTasks" | "partsConsumed" | "laborMinutes" | "laborCost" | "downtimeMinutes" | "breakdowns" | "availabilityPercent" | "avgCompletionDays" | "name";
                     sortOrder?: "asc" | "desc";
                 };
                 header?: never;
@@ -5140,6 +5248,58 @@ export interface components {
             /** @example Password123 */
             password: string;
         };
+        ChangeLogListResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["ChangeLogEntry"][];
+            meta: {
+                total: number;
+                page: number;
+                limit: number;
+                pages: number;
+            };
+        };
+        ChangeLogEntry: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            action: "CREATE" | "UPDATE" | "DELETE";
+            /** @enum {string} */
+            entityType: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM";
+            entityId: string;
+            /** @example Forklift 3 */
+            entityLabel: string | null;
+            /**
+             * Format: uuid
+             * @description null = system change or deleted user
+             */
+            userId: string | null;
+            /** @description Name when the change was made */
+            userName: string | null;
+            changes: {
+                /** @example status */
+                field: string;
+                /** @example OPERATIONAL */
+                oldValue?: unknown;
+                /** @example DOWN */
+                newValue?: unknown;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ChangeLogFiltersResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: {
+                actions: ("CREATE" | "UPDATE" | "DELETE")[];
+                entityTypes: ("ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM")[];
+                users: {
+                    /** Format: uuid */
+                    id: string;
+                    userName: string;
+                }[];
+            };
+        };
         ChecklistTemplatesListResponse: {
             /** @enum {boolean} */
             success: true;
@@ -5794,6 +5954,12 @@ export interface components {
             /** @example 112.50 */
             laborCost: string;
             laborUnratedMinutes: number;
+            downtimeMinutes: number;
+            breakdowns: number;
+            /** @example 98.7 */
+            availabilityPercent: number | null;
+            /** @description null = none repaired yet */
+            mttrMinutes: number | null;
             avgCompletionDays: number | null;
         };
         TechnicianWorkloadResponse: {
