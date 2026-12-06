@@ -1,17 +1,18 @@
 import { format, isValid } from "date-fns";
 import { startCase } from "lodash";
 
-import { formatEnumLabel, formatMoney } from "@/shared/utils/formatters";
+import { formatEnumLabel, formatMoney, formatUserName } from "@/shared/utils/formatters";
 
-import { FIELD_KINDS, FIELD_LABELS } from "./config";
+import { ACTION_LABELS, ENTITY_TYPE_LABELS, FIELD_KINDS, FIELD_LABELS } from "./config";
 import {
+  ALL_OPTION_VALUE,
   DELETED_ACCOUNT_SUFFIX,
   EMPTY_VALUE,
   HIDDEN_VALUE_TEXT,
   SYSTEM_ACTOR_LABEL,
 } from "./constants";
 
-import type { ChangeLogAction, ChangeLogEntry } from "./api/change-log-api";
+import type { ChangeLogAction, ChangeLogEntityType, ChangeLogEntry } from "./api/change-log-api";
 import type { ChangeValue, FieldKind } from "./types";
 
 const DATE_PATTERN = "MMM d, yyyy";
@@ -117,3 +118,28 @@ export const getActorLabel = ({
 
   return userId === null ? `${userName} ${DELETED_ACCOUNT_SUFFIX}` : userName;
 };
+
+type FilterOption = { label: string; value: string };
+
+const withAllOption = (allLabel: string, options: FilterOption[]): FilterOption[] => [
+  { label: allLabel, value: ALL_OPTION_VALUE },
+  ...options,
+];
+
+export const getActionFilterOptions = (actions: ChangeLogAction[] = []) =>
+  withAllOption(
+    "All actions",
+    actions.map((action) => ({ label: ACTION_LABELS[action], value: action })),
+  );
+
+export const getEntityTypeFilterOptions = (entityTypes: ChangeLogEntityType[] = []) =>
+  withAllOption(
+    "All records",
+    entityTypes.map((entityType) => ({ label: ENTITY_TYPE_LABELS[entityType], value: entityType })),
+  );
+
+export const getUserFilterOptions = (users: { id: string; userName: string }[] = []) =>
+  withAllOption(
+    "All people",
+    users.map(({ id, userName }) => ({ label: formatUserName(userName), value: id })),
+  );

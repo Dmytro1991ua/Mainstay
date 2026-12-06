@@ -5,10 +5,10 @@ import { DATE_ONLY_PATTERN } from "./constants";
 
 import type { ChangeLogAction, ChangeLogEntityType, ChangeLogFilters } from "./api/change-log-api";
 
-const isChangeLogAction = (value: unknown): value is ChangeLogAction =>
+export const isChangeLogAction = (value: unknown): value is ChangeLogAction =>
   typeof value === "string" && Object.hasOwn(ACTION_LABELS, value);
 
-const isChangeLogEntityType = (value: unknown): value is ChangeLogEntityType =>
+export const isChangeLogEntityType = (value: unknown): value is ChangeLogEntityType =>
   typeof value === "string" && Object.hasOwn(ENTITY_TYPE_LABELS, value);
 
 // A value the server would refuse (an old bookmark, a typo) is dropped, not sent.

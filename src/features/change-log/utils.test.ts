@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatChangeValue,
+  getActionFilterOptions,
   getActorLabel,
+  getEntityTypeFilterOptions,
   getFieldChangeValues,
   getFieldLabel,
+  getUserFilterOptions,
   isSecretField,
 } from "./utils";
 
@@ -143,5 +146,32 @@ describe("getActorLabel", () => {
 
   it("keeps the name of a person whose account was deleted", () => {
     expect(getActorLabel({ userId: null, userName: "Dana" })).toBe("Dana (account deleted)");
+  });
+});
+
+describe("filter options", () => {
+  it("puts an option for everything first, then what the server offers", () => {
+    expect(getActionFilterOptions(["CREATE", "DELETE"])).toEqual([
+      { label: "All actions", value: "ALL" },
+      { label: "Created", value: "CREATE" },
+      { label: "Deleted", value: "DELETE" },
+    ]);
+    expect(getEntityTypeFilterOptions(["TASK_TIME_ENTRY"])).toEqual([
+      { label: "All records", value: "ALL" },
+      { label: "Time entry", value: "TASK_TIME_ENTRY" },
+    ]);
+  });
+
+  it("names people the way the rest of the app does", () => {
+    expect(getUserFilterOptions([{ id: "u1", userName: "dana_lee" }])).toEqual([
+      { label: "All people", value: "ALL" },
+      { label: "Dana Lee", value: "u1" },
+    ]);
+  });
+
+  it("offers only the option for everything while the choices are not loaded", () => {
+    expect(getActionFilterOptions()).toHaveLength(1);
+    expect(getEntityTypeFilterOptions()).toHaveLength(1);
+    expect(getUserFilterOptions()).toHaveLength(1);
   });
 });
