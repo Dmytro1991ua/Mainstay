@@ -66,13 +66,18 @@ const renderRow = (value: ChangeLogEntry, isRecordDeleted = false) => {
 };
 
 describe("ChangeLogEntryRow", () => {
-  it("shows who changed what, with the old and the new value", () => {
+  it("shows who changed what, and the old and the new value once opened", async () => {
     renderRow(entry());
 
     expect(screen.getByText("Updated")).toBeInTheDocument();
     expect(screen.getByText("Asset")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Forklift 3" })).toHaveAttribute("href", "/assets/a1");
     expect(screen.getByText(/Dana/)).toBeInTheDocument();
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    expect(screen.queryByText("Dock B")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
+
     expect(screen.getByText("Location")).toBeInTheDocument();
     expect(screen.getByText("Dock A")).toBeInTheDocument();
     expect(screen.getByText("Dock B")).toBeInTheDocument();
@@ -121,7 +126,7 @@ describe("ChangeLogEntryRow", () => {
     expect(screen.getByRole("link", { name: "Task" })).toHaveAttribute("href", "/tasks/t1");
   });
 
-  it("collapses a long list of changes and expands it on request", async () => {
+  it("opens and closes the changes from the header", async () => {
     const changes = ["a", "b", "c", "d", "e"].map((field) => ({
       field: `note${field}`,
       oldValue: null,
@@ -129,20 +134,57 @@ describe("ChangeLogEntryRow", () => {
     }));
     renderRow(entry({ action: "CREATE", changes }));
 
-    expect(screen.getByText("value c")).toBeInTheDocument();
-    expect(screen.queryByText("value d")).not.toBeInTheDocument();
+    expect(screen.getByText("5 changes")).toBeInTheDocument();
+    expect(screen.queryByText("value a")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
 
+    expect(screen.getByText("value a")).toBeInTheDocument();
     expect(screen.getByText("value e")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Hide changes" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
+
+    await userEvent.click(screen.getByRole("button", { name: "Hide changes" }));
+
+    expect(screen.queryByText("value a")).not.toBeInTheDocument();
   });
 
-  it("offers no expand button for a short list", () => {
+  it("flags a set or emptied field and shows the exact time", async () => {
+    renderRow(
+      entry({
+        createdAt: "2026-12-06T10:30:00.000Z",
+        changes: [
+          { field: "location", oldValue: "Dock A", newValue: "Dock B" },
+          { field: "notes", oldValue: null, newValue: "New note" },
+          { field: "model", oldValue: "SGO-5", newValue: null },
+        ],
+      }),
+    );
+
+    expect(screen.getByText(/^Dec 6, 2026, \d{1,2}:30 [AP]M$/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
+
+    expect(screen.queryByText("Changed")).not.toBeInTheDocument();
+    expect(screen.getByText("Action")).toBeInTheDocument();
+    expect(screen.getByText("Added")).toBeInTheDocument();
+    expect(screen.getByText("Cleared")).toBeInTheDocument();
+  });
+
+  it("opens the record from the header without opening the changes", async () => {
     renderRow(entry());
+
+    expect(screen.getByRole("link", { name: "Forklift 3" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show changes" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("offers no toggle for an entry without field changes", () => {
+    renderRow(entry({ action: "DELETE", changes: [] }));
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

@@ -1,5 +1,5 @@
 import type { ChangeLogAction, ChangeLogEntityType } from "./api/change-log-api";
-import type { FieldKind } from "./types";
+import type { FieldChangeFlag, FieldKind } from "./types";
 
 export const ACTION_LABELS: Record<ChangeLogAction, string> = {
   CREATE: "Created",
@@ -101,6 +101,20 @@ export const ACTION_BADGE_CLASS: Record<ChangeLogAction, string> = {
   CREATE: "bg-green-soft text-green",
   UPDATE: "bg-accent-soft text-accent",
   DELETE: "bg-red-soft text-red",
+};
+
+/** One shared column layout, so the header labels line up with every change row. */
+export const CHANGE_GRID_CLASS =
+  "sm:grid sm:grid-cols-[11rem_minmax(0,22rem)_minmax(0,22rem)_5rem] sm:gap-4";
+
+export const FIELD_CHANGE_LABELS: Record<FieldChangeFlag, string> = {
+  ADDED: "Added",
+  CLEARED: "Cleared",
+};
+
+export const FIELD_CHANGE_CLASS: Record<FieldChangeFlag, string> = {
+  ADDED: "text-green",
+  CLEARED: "text-red",
 };
 
 export const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"] as const;

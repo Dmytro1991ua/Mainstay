@@ -1,18 +1,15 @@
-import { useState } from "react";
-
-import { COLLAPSED_CHANGE_COUNT } from "../constants";
+import { useId, useState } from "react";
 
 import type { ChangeLogEntry } from "../api/change-log-api";
 
 export const useChangeLogEntry = ({ changes }: Pick<ChangeLogEntry, "changes">) => {
   const [isExpanded, setIsExpanded] = useState(false);
-
-  const visibleChanges = isExpanded ? changes : changes.slice(0, COLLAPSED_CHANGE_COUNT);
+  const panelId = useId();
 
   return {
-    visibleChanges,
-    hiddenCount: changes.length - visibleChanges.length,
-    canCollapse: changes.length > COLLAPSED_CHANGE_COUNT,
+    panelId,
+    changeCount: changes.length,
+    canExpand: changes.length > 0,
     isExpanded,
     toggleExpanded: () => setIsExpanded((current) => !current),
   };

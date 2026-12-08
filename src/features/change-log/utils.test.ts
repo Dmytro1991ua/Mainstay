@@ -5,6 +5,7 @@ import {
   getActionFilterOptions,
   getActorLabel,
   getEntityTypeFilterOptions,
+  getFieldChangeFlag,
   getFieldChangeValues,
   getFieldLabel,
   getUserFilterOptions,
@@ -152,6 +153,24 @@ describe("getFieldChangeValues", () => {
         newValue: "[hidden]",
       }),
     ).toEqual({ after: text("Hidden") });
+  });
+});
+
+describe("getFieldChangeFlag", () => {
+  it("flags an update that set an empty field or emptied a filled one", () => {
+    expect(getFieldChangeFlag("UPDATE", { field: "x", oldValue: null, newValue: "B" })).toBe(
+      "ADDED",
+    );
+    expect(getFieldChangeFlag("UPDATE", { field: "x", newValue: 0 })).toBe("ADDED");
+    expect(getFieldChangeFlag("UPDATE", { field: "x", oldValue: "A", newValue: null })).toBe(
+      "CLEARED",
+    );
+  });
+
+  it("adds nothing where the entry's tag already says it", () => {
+    expect(getFieldChangeFlag("UPDATE", { field: "x", oldValue: "A", newValue: "B" })).toBeNull();
+    expect(getFieldChangeFlag("CREATE", { field: "x", newValue: "A" })).toBeNull();
+    expect(getFieldChangeFlag("DELETE", { field: "x", oldValue: "A" })).toBeNull();
   });
 });
 

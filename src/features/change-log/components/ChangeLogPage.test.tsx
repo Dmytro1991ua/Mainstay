@@ -108,6 +108,7 @@ describe("change log page", () => {
     renderPageAs("MANAGER");
 
     expect(await screen.findByText("Forklift 3")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
     expect(screen.getByText("Dock B")).toBeInTheDocument();
     expect(screen.getByText(/Not recorded: reorders/)).toBeInTheDocument();
   });

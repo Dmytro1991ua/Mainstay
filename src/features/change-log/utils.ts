@@ -15,7 +15,7 @@ import {
 } from "./constants";
 
 import type { ChangeLogAction, ChangeLogEntityType, ChangeLogEntry } from "./api/change-log-api";
-import type { ChangeValue, FieldKind } from "./types";
+import type { ChangeValue, FieldChangeFlag, FieldKind } from "./types";
 
 const DATE_PATTERN = "MMM d, yyyy";
 const DATE_TIME_PATTERN = "MMM d, yyyy, h:mm a";
@@ -92,6 +92,22 @@ export const formatChangeValue = (field: string, value: unknown): ChangeValue =>
 };
 
 type FieldChange = ChangeLogEntry["changes"][number];
+
+/** Only what the entry's own tag does not say: a plain change, create or delete gets no flag. */
+export const getFieldChangeFlag = (
+  action: ChangeLogAction,
+  { oldValue, newValue }: FieldChange,
+): FieldChangeFlag | null => {
+  if (action !== "UPDATE") return null;
+
+  const hadValue = oldValue !== null && oldValue !== undefined;
+  const hasValue = newValue !== null && newValue !== undefined;
+  if (hadValue === hasValue) return null;
+
+  return hasValue ? "ADDED" : "CLEARED";
+};
+
+export const formatEntryTime = (iso: string): string => format(new Date(iso), DATE_TIME_PATTERN);
 
 /** What to show for a field: the old value, the new one, or both, depending on the action. */
 export const getFieldChangeValues = (
