@@ -173,6 +173,15 @@ describe("ChangeLogEntryRow", () => {
     expect(screen.getByText("Cleared")).toBeInTheDocument();
   });
 
+  it("shows a user record's name like the rest of the app", () => {
+    renderRow(entry({ entityType: "USER", entityId: "u2", entityLabel: "aisha_johnson" }));
+
+    expect(screen.getByRole("link", { name: "Aisha Johnson" })).toHaveAttribute(
+      "href",
+      "/users/u2",
+    );
+  });
+
   it("opens the record from the header without opening the changes", async () => {
     renderRow(entry());
 

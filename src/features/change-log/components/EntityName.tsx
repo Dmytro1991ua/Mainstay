@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
+import { formatUserName } from "@/shared/utils/formatters";
+
 import { ENTITY_TYPE_LABELS } from "../config";
 
 import type { ChangeLogEntry } from "../api/change-log-api";
@@ -22,7 +24,9 @@ export const EntityName = ({
   entityLabel,
   isRecordDeleted,
 }: EntityNameProps) => {
-  const name = entityLabel ?? ENTITY_TYPE_LABELS[entityType];
+  const label = entityLabel ?? ENTITY_TYPE_LABELS[entityType];
+  // The server keeps a user's raw user name as the label.
+  const name = entityType === "USER" && entityLabel ? formatUserName(entityLabel) : label;
 
   if (action === "DELETE" || isRecordDeleted) return <span>{name}</span>;
 
