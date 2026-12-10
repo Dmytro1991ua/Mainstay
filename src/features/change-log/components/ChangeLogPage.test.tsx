@@ -294,6 +294,46 @@ describe("change log page paging", () => {
     expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
   });
 
+  // A disabled button drops keyboard focus to the top of the page, so it only reports being busy.
+  it("keeps keyboard focus on the button while a page loads, and ignores presses meanwhile", async () => {
+    const onSecondPage = vi.fn();
+    useCommonHandlers();
+    server.use(
+      http.get("*/change-log", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("page") === "1") return pageOf([entry], 1);
+        onSecondPage();
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return pageOf([second], 2);
+      }),
+    );
+    renderPageAs("MANAGER");
+
+    const button = await screen.findByRole("button", { name: "Load more" });
+    button.focus();
+    await userEvent.click(button);
+
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+
+    await userEvent.click(button);
+    await screen.findByText("Forklift 4");
+    expect(onSecondPage).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves keyboard focus to the first new entry when the button goes away", async () => {
+    useCommonHandlers();
+    servePages(() => pageOf([second], 2));
+
+    const button = await screen.findByRole("button", { name: "Load more" });
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+
+    await screen.findByText("Forklift 4");
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Forklift 4/ })).toHaveFocus());
+  });
+
   it("says a later page failed and retries it", async () => {
     let isFailing = true;
     useCommonHandlers();

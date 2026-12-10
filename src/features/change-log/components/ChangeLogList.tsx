@@ -26,6 +26,7 @@ export const ChangeLogList = ({
 }: ChangeLogListProps) => {
   const {
     scrollId,
+    loadMore,
     entries,
     isLoading,
     isError,
@@ -112,7 +113,7 @@ export const ChangeLogList = ({
         <ChangeLogLoadMore
           hasFailed={isFetchNextPageError}
           isLoading={isFetchingNextPage}
-          onLoadMore={() => fetchNextPage()}
+          onLoadMore={loadMore}
         />
       ) : null}
     </div>

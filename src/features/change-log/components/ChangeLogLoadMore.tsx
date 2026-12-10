@@ -17,7 +17,14 @@ export const ChangeLogLoadMore = ({ hasFailed, isLoading, onLoadMore }: ChangeLo
         {"Couldn't load more changes."}
       </p>
     ) : null}
-    <Button variant="outline" size="sm" disabled={isLoading} onClick={onLoadMore}>
+    {/* Not `disabled`: a disabled button loses keyboard focus, which falls to the top of the page. */}
+    <Button
+      variant="outline"
+      size="sm"
+      aria-disabled={isLoading}
+      className="aria-disabled:opacity-50"
+      onClick={isLoading ? undefined : onLoadMore}
+    >
       {hasFailed ? "Retry" : "Load more"}
     </Button>
   </div>
