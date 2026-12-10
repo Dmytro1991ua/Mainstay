@@ -8,8 +8,7 @@ export const useChangeLogList = (filters: ChangeLogFilters) => {
   const uid = useId().replaceAll(":", "");
   const scrollId = `change-log-scroll-${uid}`;
   const list = useChangeLog(filters);
-  const { entries, hasNextPage, fetchNextPage } = list;
-  // Where the first entry of the page the button asked for will land; scrolling sets nothing.
+  const { entries, hasNextPage, fetchNextPage, isFetchNextPageError } = list;
   const firstNewIndexRef = useRef<number | null>(null);
 
   const loadMore = () => {
@@ -17,14 +16,20 @@ export const useChangeLogList = (filters: ChangeLogFilters) => {
     void fetchNextPage();
   };
 
+  const filtersKey = JSON.stringify(filters);
+
+  // A new filter or a failed page makes the saved index stale. Runs before the focus effect.
+  useEffect(() => {
+    firstNewIndexRef.current = null;
+  }, [filtersKey, isFetchNextPageError]);
+
   useEffect(() => {
     const firstNewIndex = firstNewIndexRef.current;
     if (firstNewIndex === null || entries.length <= firstNewIndex) return;
     firstNewIndexRef.current = null;
     if (hasNextPage) return;
 
-    // The button goes away with the last page, and keyboard focus would fall to the top of the
-    // page, so it moves to the first new entry (its toggle names the whole entry).
+    // The button disappears with the last page; move focus to the first new entry.
     const firstNewEntry = document.getElementById(scrollId)?.querySelectorAll("article")[
       firstNewIndex
     ];
