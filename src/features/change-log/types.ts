@@ -9,12 +9,12 @@ export type FieldKind =
   | ReferenceKind
   | "text"
   | "enum"
-  | "date"
   | "calendarDate"
   | "datetime"
   | "money"
   | "number"
   | "boolean"
+  | "userName"
   | "secret";
 
 /** A value ready to show: plain text, or a record the screen can turn into a name or a link. */

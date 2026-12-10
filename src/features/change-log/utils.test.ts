@@ -9,7 +9,6 @@ import {
   getFieldChangeValues,
   getFieldLabel,
   getUserFilterOptions,
-  isSecretField,
 } from "./utils";
 
 const text = (value: string) => ({ type: "text", text: value });
@@ -71,10 +70,17 @@ describe("formatChangeValue", () => {
       expect(formatChangeValue("dueDate", "2026-07-20T00:00:00.000Z")).toEqual(
         text("Jul 20, 2026"),
       );
+      expect(formatChangeValue("nextDueAt", "2026-07-20T00:00:00.000Z")).toEqual(
+        text("Jul 20, 2026"),
+      );
     } finally {
       if (originalZone === undefined) delete process.env.TZ;
       else process.env.TZ = originalZone;
     }
+  });
+
+  it("writes a user's name field like the rest of the app", () => {
+    expect(formatChangeValue("userName", "aisha_johnson")).toEqual(text("Aisha Johnson"));
   });
 
   it("keeps a date it cannot read instead of failing", () => {
@@ -113,8 +119,6 @@ describe("formatChangeValue", () => {
 
   it("never shows what the server hid", () => {
     expect(formatChangeValue("password", "[hidden]")).toEqual(text("Hidden"));
-    expect(isSecretField("password")).toBe(true);
-    expect(isSecretField("email")).toBe(false);
   });
 
   it("shows a field it does not know as plain text", () => {

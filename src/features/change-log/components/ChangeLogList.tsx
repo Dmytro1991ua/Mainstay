@@ -81,7 +81,8 @@ export const ChangeLogList = ({
     );
   }
 
-  // Newest first: a record's delete entry is always loaded before its older entries.
+  // Newest first, so a loaded delete entry comes before the record's older loaded entries. A
+  // filter or a date range can leave the delete entry out; then the link still opens "not found".
   const deletedRecordIds = new Set(
     entries.filter(({ action }) => action === "DELETE").map(({ entityId }) => entityId),
   );

@@ -17,7 +17,6 @@ import {
 import type { ChangeLogAction, ChangeLogEntityType, ChangeLogEntry } from "./api/change-log-api";
 import type { ChangeValue, FieldChangeFlag, FieldKind } from "./types";
 
-const DATE_PATTERN = "MMM d, yyyy";
 const DATE_TIME_PATTERN = "MMM d, yyyy, h:mm a";
 
 const toText = (text: string): ChangeValue => ({ type: "text", text });
@@ -41,10 +40,8 @@ const formatScalar = (kind: FieldKind, value: unknown): ChangeValue => {
         : toText(String(value));
     case "enum":
       return toText(typeof value === "string" ? formatEnumLabel(value) : String(value));
-    case "date":
-      return toText(
-        typeof value === "string" ? formatDateValue(value, DATE_PATTERN) : String(value),
-      );
+    case "userName":
+      return toText(typeof value === "string" ? formatUserName(value) : String(value));
     case "calendarDate":
       // A day without a time is stored as midnight UTC: read the day, not the instant.
       return toText(
@@ -76,8 +73,6 @@ const formatScalar = (kind: FieldKind, value: unknown): ChangeValue => {
 const toPlainText = (value: ChangeValue): string => (value.type === "text" ? value.text : value.id);
 
 export const getFieldLabel = (field: string): string => FIELD_LABELS[field] ?? startCase(field);
-
-export const isSecretField = (field: string): boolean => FIELD_KINDS[field] === "secret";
 
 const isEmptyValue = (value: unknown): boolean =>
   value === null || value === undefined || value === "";
