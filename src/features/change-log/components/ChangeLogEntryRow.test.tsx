@@ -76,7 +76,7 @@ describe("ChangeLogEntryRow", () => {
     expect(screen.getByText("1 change")).toBeInTheDocument();
     expect(screen.queryByText("Dock B")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
+    await userEvent.click(screen.getByRole("button", { name: /Forklift 3/ }));
 
     expect(screen.getByText("Location")).toBeInTheDocument();
     expect(screen.getByText("Dock A")).toBeInTheDocument();
@@ -137,16 +137,16 @@ describe("ChangeLogEntryRow", () => {
     expect(screen.getByText("5 changes")).toBeInTheDocument();
     expect(screen.queryByText("value a")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
+    await userEvent.click(screen.getByRole("button", { name: /Forklift 3/ }));
 
     expect(screen.getByText("value a")).toBeInTheDocument();
     expect(screen.getByText("value e")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Hide changes" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /Forklift 3/ })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Hide changes" }));
+    await userEvent.click(screen.getByRole("button", { name: /Forklift 3/ }));
 
     expect(screen.queryByText("value a")).not.toBeInTheDocument();
   });
@@ -165,7 +165,7 @@ describe("ChangeLogEntryRow", () => {
 
     expect(screen.getByText(/^Dec 6, 2026, \d{1,2}:30 [AP]M$/)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Show changes" }));
+    await userEvent.click(screen.getByRole("button", { name: /Forklift 3/ }));
 
     expect(screen.queryByText("Changed")).not.toBeInTheDocument();
     expect(screen.getByText("Action")).toBeInTheDocument();
@@ -182,14 +182,12 @@ describe("ChangeLogEntryRow", () => {
     );
   });
 
-  it("opens the record from the header without opening the changes", async () => {
+  it("starts closed, with a toggle named after its entry", () => {
     renderRow(entry());
 
-    expect(screen.getByRole("link", { name: "Forklift 3" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show changes" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    const toggle = screen.getByRole("button", { name: /Updated ?Asset ?Forklift 3 ?Dana/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).not.toContainElement(screen.getByRole("link", { name: "Forklift 3" }));
   });
 
   it("offers no toggle for an entry without field changes", () => {

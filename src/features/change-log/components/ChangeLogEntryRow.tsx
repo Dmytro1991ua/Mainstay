@@ -24,12 +24,13 @@ type ChangeLogEntryRowProps = {
 
 export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowProps) => {
   const { action, entityType, entityId, entityLabel, createdAt, changes } = entry;
-  const { panelId, changeCount, canExpand, isExpanded, toggleExpanded } = useChangeLogEntry(entry);
+  const { panelId, summaryId, changeCount, canExpand, isExpanded, toggleExpanded } =
+    useChangeLogEntry(entry);
   const hasFlags = changes.some((change) => getFieldChangeFlag(action, change) !== null);
 
   return (
     <article className="border-b border-border last:border-b-0">
-      {/* The toggle button covers the whole header; the record link sits above it. */}
+      {/* The toggle button covers the header; the name, actor and time sit above it. */}
       <div
         className={cn(
           "relative flex items-center gap-3 px-4 py-3",
@@ -44,7 +45,7 @@ export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowP
             !canExpand && "invisible",
           )}
         />
-        <div className="min-w-0 flex-1">
+        <div id={summaryId} className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
               className={cn(
@@ -57,7 +58,7 @@ export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowP
             <span className="text-[11px] font-semibold tracking-wide text-text-3 uppercase">
               {ENTITY_TYPE_LABELS[entityType]}
             </span>
-            <span className="min-w-0 text-sm font-medium text-text wrap-anywhere [&_a]:relative [&_a]:z-10">
+            <span className="min-w-0 text-sm font-medium text-text wrap-anywhere [&>*]:relative [&>*]:z-10">
               <EntityName
                 action={action}
                 entityType={entityType}
@@ -67,7 +68,7 @@ export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowP
               />
             </span>
           </div>
-          <p className="mt-0.5 text-[12px] text-text-3">
+          <p className="relative z-10 mt-0.5 w-fit text-[12px] text-text-3">
             {getActorLabel(entry)} ·{" "}
             <time dateTime={createdAt} title={new Date(createdAt).toLocaleString()}>
               {formatTimeAgo(createdAt)}
@@ -84,8 +85,9 @@ export const ChangeLogEntryRow = ({ entry, isRecordDeleted }: ChangeLogEntryRowP
             onClick={toggleExpanded}
             aria-expanded={isExpanded}
             aria-controls={panelId}
-            aria-label={isExpanded ? "Hide changes" : "Show changes"}
-            className="absolute inset-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset"
+            aria-labelledby={summaryId}
+            // The app's global outline sits outside the element, where the list would clip it.
+            className="absolute inset-0 cursor-pointer focus-visible:-outline-offset-2!"
           />
         ) : null}
       </div>

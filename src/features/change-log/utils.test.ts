@@ -145,14 +145,31 @@ describe("getFieldChangeValues", () => {
     });
   });
 
-  it("shows a password once, hidden, whatever the action", () => {
-    expect(
-      getFieldChangeValues("UPDATE", {
-        field: "password",
-        oldValue: "[hidden]",
-        newValue: "[hidden]",
-      }),
-    ).toEqual({ after: text("Hidden") });
+  it("shows a hidden password on the side where it existed", () => {
+    const change = { field: "password", oldValue: "[hidden]", newValue: "[hidden]" };
+
+    expect(getFieldChangeValues("UPDATE", change)).toEqual({
+      before: text("Hidden"),
+      after: text("Hidden"),
+    });
+    expect(getFieldChangeValues("DELETE", { ...change, newValue: null })).toEqual({
+      before: text("Hidden"),
+    });
+    expect(getFieldChangeValues("CREATE", { ...change, oldValue: null })).toEqual({
+      after: text("Hidden"),
+    });
+  });
+});
+
+describe("empty text", () => {
+  it("reads like no value", () => {
+    expect(formatChangeValue("supplier", "")).toEqual(text("—"));
+    expect(getFieldChangeFlag("UPDATE", { field: "x", oldValue: "Acme", newValue: "" })).toBe(
+      "CLEARED",
+    );
+    expect(getFieldChangeFlag("UPDATE", { field: "x", oldValue: "", newValue: "Acme" })).toBe(
+      "ADDED",
+    );
   });
 });
 

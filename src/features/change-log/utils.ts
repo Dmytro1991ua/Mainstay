@@ -79,8 +79,11 @@ export const getFieldLabel = (field: string): string => FIELD_LABELS[field] ?? s
 
 export const isSecretField = (field: string): boolean => FIELD_KINDS[field] === "secret";
 
+const isEmptyValue = (value: unknown): boolean =>
+  value === null || value === undefined || value === "";
+
 export const formatChangeValue = (field: string, value: unknown): ChangeValue => {
-  if (value === null || value === undefined) return toText(EMPTY_VALUE);
+  if (isEmptyValue(value)) return toText(EMPTY_VALUE);
 
   const kind = FIELD_KINDS[field] ?? "text";
 
@@ -100,8 +103,8 @@ export const getFieldChangeFlag = (
 ): FieldChangeFlag | null => {
   if (action !== "UPDATE") return null;
 
-  const hadValue = oldValue !== null && oldValue !== undefined;
-  const hasValue = newValue !== null && newValue !== undefined;
+  const hadValue = !isEmptyValue(oldValue);
+  const hasValue = !isEmptyValue(newValue);
   if (hadValue === hasValue) return null;
 
   return hasValue ? "ADDED" : "CLEARED";
@@ -114,9 +117,6 @@ export const getFieldChangeValues = (
   action: ChangeLogAction,
   { field, oldValue, newValue }: FieldChange,
 ): { before?: ChangeValue; after?: ChangeValue } => {
-  // The server hides a password, so old and new would both read "hidden": show it once.
-  if (isSecretField(field)) return { after: formatChangeValue(field, newValue ?? oldValue) };
-
   const before = formatChangeValue(field, oldValue);
   const after = formatChangeValue(field, newValue);
 
