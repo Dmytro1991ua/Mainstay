@@ -14,8 +14,11 @@ export const useChangeLog = (filters: ChangeLogFilters = {}) => {
     getChangeLog,
   );
 
+  // The log grows at the top, so a later page can repeat an entry already loaded.
+  const entries = new Map(flattenPages(query.data).map((entry) => [entry.id, entry]));
+
   return {
-    entries: flattenPages(query.data),
+    entries: [...entries.values()],
     total: getTotal(query.data),
     isLoading: query.isLoading,
     isError: query.isError,
@@ -23,6 +26,7 @@ export const useChangeLog = (filters: ChangeLogFilters = {}) => {
     refetch: query.refetch,
     hasNextPage: query.hasNextPage,
     isFetchingNextPage: query.isFetchingNextPage,
+    isFetchNextPageError: query.isFetchNextPageError,
     fetchNextPage: query.fetchNextPage,
   };
 };

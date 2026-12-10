@@ -245,3 +245,58 @@ describe("change log page filters", () => {
     screen.getAllByRole("combobox").forEach((select) => expect(select).toBeDisabled());
   });
 });
+
+describe("change log page paging", () => {
+  const second = { ...entry, id: "e2", entityLabel: "Forklift 4" };
+  const pageOf = (data: ChangeLogEntry[], number: number) =>
+    HttpResponse.json({
+      success: true,
+      data,
+      meta: { page: number, pages: 2, total: 2, limit: 1 },
+    });
+
+  const servePages = (secondPage: () => Response) => {
+    server.use(
+      http.get("*/change-log", ({ request }) =>
+        new URL(request.url).searchParams.get("page") === "1" ? pageOf([entry], 1) : secondPage(),
+      ),
+    );
+    renderPageAs("MANAGER");
+  };
+
+  // jsdom has no IntersectionObserver, so only the button can ask for more here.
+  it("loads more on request when scrolling cannot", async () => {
+    useCommonHandlers();
+    servePages(() => pageOf([second], 2));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Load more" }));
+
+    expect(await screen.findByText("Forklift 4")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  });
+
+  it("says a later page failed and retries it", async () => {
+    let isFailing = true;
+    useCommonHandlers();
+    servePages(() => (isFailing ? new HttpResponse(null, { status: 500 }) : pageOf([second], 2)));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Load more" }));
+    expect(await screen.findByText("Couldn't load more changes.")).toBeInTheDocument();
+    expect(screen.getByText("Forklift 3")).toBeInTheDocument();
+
+    isFailing = false;
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("Forklift 4")).toBeInTheDocument();
+  });
+
+  it("shows an entry once when a newer change pushes it onto the next page", async () => {
+    useCommonHandlers();
+    servePages(() => pageOf([entry, second], 2));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Load more" }));
+
+    expect(await screen.findByText("Forklift 4")).toBeInTheDocument();
+    expect(screen.getAllByText("Forklift 3")).toHaveLength(1);
+  });
+});

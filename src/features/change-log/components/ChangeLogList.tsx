@@ -9,6 +9,7 @@ import { useChangeLogList } from "../hooks/use-change-log-list";
 
 import { ChangeLogEntryRow } from "./ChangeLogEntryRow";
 import { ChangeLogEntrySkeleton } from "./ChangeLogEntrySkeleton";
+import { ChangeLogLoadMore } from "./ChangeLogLoadMore";
 
 import type { ChangeLogFilters } from "../api/change-log-api";
 
@@ -23,8 +24,17 @@ export const ChangeLogList = ({
   hasActiveFilters,
   onClearFilters,
 }: ChangeLogListProps) => {
-  const { scrollId, entries, isLoading, isError, refetch, hasNextPage, fetchNextPage } =
-    useChangeLogList(filters);
+  const {
+    scrollId,
+    entries,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useChangeLogList(filters);
 
   if (isLoading) {
     return (
@@ -77,7 +87,6 @@ export const ChangeLogList = ({
   );
 
   return (
-    // `relative` keeps the absolutely placed screen-reader labels inside this scroller.
     <div
       id={scrollId}
       className="relative min-h-0 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel short:max-h-80 short:flex-none"
@@ -85,7 +94,7 @@ export const ChangeLogList = ({
       <InfiniteScroll
         dataLength={entries.length}
         next={fetchNextPage}
-        hasMore={hasNextPage ?? false}
+        hasMore={(hasNextPage ?? false) && !isFetchNextPageError}
         loader={<ChangeLogEntrySkeleton />}
         scrollableTarget={scrollId}
         style={{ overflow: "visible" }}
@@ -98,6 +107,13 @@ export const ChangeLogList = ({
           />
         ))}
       </InfiniteScroll>
+      {hasNextPage ? (
+        <ChangeLogLoadMore
+          hasFailed={isFetchNextPageError}
+          isLoading={isFetchingNextPage}
+          onLoadMore={() => fetchNextPage()}
+        />
+      ) : null}
     </div>
   );
 };
