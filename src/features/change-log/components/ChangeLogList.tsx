@@ -77,9 +77,10 @@ export const ChangeLogList = ({
   );
 
   return (
+    // `relative` keeps the absolutely placed screen-reader labels inside this scroller.
     <div
       id={scrollId}
-      className="min-h-0 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel short:max-h-80 short:flex-none"
+      className="relative min-h-0 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-panel short:max-h-80 short:flex-none"
     >
       <InfiniteScroll
         dataLength={entries.length}
