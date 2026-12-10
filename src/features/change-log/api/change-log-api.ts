@@ -7,7 +7,7 @@ export type ChangeLogAction = ChangeLogEntry["action"];
 export type ChangeLogEntityType = ChangeLogEntry["entityType"];
 export type ChangeLogFilterOptions = components["schemas"]["ChangeLogFiltersResponse"]["data"];
 
-/** Each filter takes one value; `from` and `to` are plain dates (YYYY-MM-DD), `to` includes that day. */
+/** Each filter takes one value; `from` and `to` are moments (a plain date counts as a UTC day). */
 export type ChangeLogFilters = {
   action?: ChangeLogAction;
   entityType?: ChangeLogEntityType;

@@ -1,4 +1,4 @@
-import { parseISO, subDays } from "date-fns";
+import { endOfDay, parseISO, startOfDay, subDays } from "date-fns";
 
 import { toApiDate } from "@/features/reports/utils";
 import type { DateRange } from "@/shared/ui/date-picker";
@@ -20,9 +20,15 @@ export const useChangeLogFilters = (
   return {
     search,
     // What the server is asked for: the picked range, or the default window when none is picked.
+    // The server reads a plain date as a UTC day, but the rows show local times, so a day is sent
+    // as the exact moments it starts and ends in the viewer's time zone.
     queryFilters: hasDateRange
-      ? search
-      : { ...search, from: toApiDate(subDays(new Date(), DEFAULT_RANGE_DAYS)) },
+      ? {
+          ...search,
+          from: search.from ? startOfDay(parseISO(search.from)).toISOString() : undefined,
+          to: search.to ? endOfDay(parseISO(search.to)).toISOString() : undefined,
+        }
+      : { ...search, from: startOfDay(subDays(new Date(), DEFAULT_RANGE_DAYS)).toISOString() },
     range: hasDateRange
       ? {
           from: search.from ? parseISO(search.from) : undefined,

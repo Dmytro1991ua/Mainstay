@@ -17,6 +17,11 @@ describe("validateChangeLogSearch", () => {
     expect(validateChangeLogSearch(search)).toEqual(search);
   });
 
+  it("drops a date that does not exist", () => {
+    expect(validateChangeLogSearch({ from: "2026-13-45", to: "2026-02-30" })).toEqual({});
+    expect(validateChangeLogSearch({ from: "2026-02-28" })).toEqual({ from: "2026-02-28" });
+  });
+
   it("drops a value the server would refuse and keeps the rest", () => {
     expect(
       validateChangeLogSearch({

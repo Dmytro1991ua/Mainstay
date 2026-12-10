@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { endOfDay, parseISO, startOfDay } from "date-fns";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -162,7 +163,7 @@ describe("change log page filters", () => {
     renderPageAs("MANAGER");
 
     expect(await screen.findByText("No changes in the last 30 days")).toBeInTheDocument();
-    expect(requested.get("from")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(requested.get("from")).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     expect(requested.get("to")).toBeNull();
     expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
   });
@@ -183,13 +184,31 @@ describe("change log page filters", () => {
     expect(Object.fromEntries(requests[0])).toMatchObject({
       action: "UPDATE",
       userId: USER_ID,
-      from: "2026-12-01",
+      from: startOfDay(parseISO("2026-12-01")).toISOString(),
     });
 
     await userEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
 
     expect(await screen.findByText("No changes in the last 30 days")).toBeInTheDocument();
     expect(requests.at(-1)?.get("action")).toBeNull();
+  });
+
+  // The server reads a plain date as a UTC day, but the rows show local times: ask for local days.
+  it("asks for the picked days as whole days in the viewer's time zone", async () => {
+    useCommonHandlers();
+    let requested = new URLSearchParams();
+    server.use(
+      http.get("*/change-log", ({ request }) => {
+        requested = new URL(request.url).searchParams;
+        return page([]);
+      }),
+    );
+
+    renderPageAs("MANAGER", { from: "2026-12-10", to: "2026-12-10" });
+
+    expect(await screen.findByText("No changes match these filters")).toBeInTheDocument();
+    expect(requested.get("from")).toBe(startOfDay(parseISO("2026-12-10")).toISOString());
+    expect(requested.get("to")).toBe(endOfDay(parseISO("2026-12-10")).toISOString());
   });
 
   it("drops a person from the address when the server no longer offers them", async () => {

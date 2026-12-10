@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { format, subDays } from "date-fns";
+import { endOfDay, parseISO, startOfDay, subDays } from "date-fns";
 import { describe, expect, it, vi } from "vitest";
 
 import { useChangeLogFilters } from "./use-change-log-filters";
@@ -21,22 +21,44 @@ describe("useChangeLogFilters", () => {
     expect(result.current.range).toBeUndefined();
     expect(result.current.queryFilters).toEqual({
       action: "UPDATE",
-      from: format(subDays(new Date(), 30), "yyyy-MM-dd"),
+      from: startOfDay(subDays(new Date(), 30)).toISOString(),
     });
   });
 
-  it("asks for exactly the range that was picked", () => {
+  it("asks for the picked days as whole days in the viewer's time zone", () => {
     const { result } = setup({ from: "2026-12-01", to: "2026-12-05" });
 
-    expect(result.current.queryFilters).toEqual({ from: "2026-12-01", to: "2026-12-05" });
+    expect(result.current.queryFilters).toEqual({
+      from: startOfDay(parseISO("2026-12-01")).toISOString(),
+      to: endOfDay(parseISO("2026-12-05")).toISOString(),
+    });
     expect(result.current.range?.from?.getDate()).toBe(1);
     expect(result.current.range?.to?.getDate()).toBe(5);
+  });
+
+  it("starts and ends a picked day where the viewer is, not in UTC", () => {
+    const originalZone = process.env.TZ;
+    process.env.TZ = "Pacific/Kiritimati";
+
+    try {
+      const { result } = setup({ from: "2026-12-10", to: "2026-12-10" });
+
+      expect(result.current.queryFilters).toEqual({
+        from: "2026-12-09T10:00:00.000Z",
+        to: "2026-12-10T09:59:59.999Z",
+      });
+    } finally {
+      if (originalZone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalZone;
+    }
   });
 
   it("keeps the default window off when only an end date is picked", () => {
     const { result } = setup({ to: "2026-12-05" });
 
-    expect(result.current.queryFilters).toEqual({ to: "2026-12-05" });
+    expect(result.current.queryFilters).toEqual({
+      to: endOfDay(parseISO("2026-12-05")).toISOString(),
+    });
   });
 
   it("does not count the default window as a filter", () => {
