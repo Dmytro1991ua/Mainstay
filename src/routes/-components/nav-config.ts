@@ -4,6 +4,7 @@ import {
   CalendarClock,
   ClipboardList,
   HardHat,
+  History,
   Inbox,
   LayoutDashboard,
   type LucideIcon,
@@ -29,6 +30,7 @@ export type AppPath =
   | "/reports"
   | "/notifications"
   | "/users"
+  | "/change-log"
   | "/settings";
 
 export type NavItem = {
@@ -60,6 +62,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: "/reports", label: "Reports", icon: BarChart3, roles: ["ADMIN", "MANAGER"] },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/users", label: "Users", icon: Users, roles: ["ADMIN", "MANAGER"] },
+  { to: "/change-log", label: "Change log", icon: History, roles: ["ADMIN", "MANAGER"] },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

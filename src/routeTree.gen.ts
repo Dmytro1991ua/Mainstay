@@ -27,6 +27,7 @@ import { Route as AppRecurringTasksRouteImport } from './routes/_app.recurring-t
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppInventoryRouteImport } from './routes/_app.inventory'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppChangeLogRouteImport } from './routes/_app.change-log'
 import { Route as AppAssetsRouteImport } from './routes/_app.assets'
 import { Route as AppWorkOrderRequestsIndexRouteImport } from './routes/_app.work-order-requests.index'
 import { Route as AppUsersIndexRouteImport } from './routes/_app.users.index'
@@ -131,6 +132,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppChangeLogRoute = AppChangeLogRouteImport.update({
+  id: '/change-log',
+  path: '/change-log',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAssetsRoute = AppAssetsRouteImport.update({
   id: '/assets',
   path: '/assets',
@@ -213,6 +219,7 @@ const AppAssetsAssetIdRoute = AppAssetsAssetIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assets': typeof AppAssetsRouteWithChildren
+  '/change-log': typeof AppChangeLogRoute
   '/dashboard': typeof AppDashboardRoute
   '/inventory': typeof AppInventoryRouteWithChildren
   '/notifications': typeof AppNotificationsRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/change-log': typeof AppChangeLogRoute
   '/dashboard': typeof AppDashboardRoute
   '/notifications': typeof AppNotificationsRoute
   '/settings': typeof AppSettingsRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/_app/assets': typeof AppAssetsRouteWithChildren
+  '/_app/change-log': typeof AppChangeLogRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/inventory': typeof AppInventoryRouteWithChildren
   '/_app/notifications': typeof AppNotificationsRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/assets'
+    | '/change-log'
     | '/dashboard'
     | '/inventory'
     | '/notifications'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/change-log'
     | '/dashboard'
     | '/notifications'
     | '/settings'
@@ -369,6 +380,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_auth'
     | '/_app/assets'
+    | '/_app/change-log'
     | '/_app/dashboard'
     | '/_app/inventory'
     | '/_app/notifications'
@@ -533,6 +545,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/change-log': {
+      id: '/_app/change-log'
+      path: '/change-log'
+      fullPath: '/change-log'
+      preLoaderRoute: typeof AppChangeLogRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/assets': {
@@ -751,6 +770,7 @@ const AppWorkOrderRequestsRouteWithChildren =
 
 interface AppRouteChildren {
   AppAssetsRoute: typeof AppAssetsRouteWithChildren
+  AppChangeLogRoute: typeof AppChangeLogRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppInventoryRoute: typeof AppInventoryRouteWithChildren
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -765,6 +785,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAssetsRoute: AppAssetsRouteWithChildren,
+  AppChangeLogRoute: AppChangeLogRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppInventoryRoute: AppInventoryRouteWithChildren,
   AppNotificationsRoute: AppNotificationsRoute,
