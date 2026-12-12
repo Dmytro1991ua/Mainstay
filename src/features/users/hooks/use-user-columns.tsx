@@ -5,7 +5,8 @@ import { UserAvailabilityBadge } from "../components/UserAvailabilityBadge";
 import { UserAvatarCell } from "../components/UserAvatarCell";
 import { UserRoleCell } from "../components/UserRoleCell";
 import { UserRowActions } from "../components/UserRowActions";
-import { STATUS_BADGE_CONFIG } from "../config";
+import { AVAILABILITY_BADGE_CONFIG, ROLE_BADGE_CONFIG, STATUS_BADGE_CONFIG } from "../config";
+import { getUserStatusLabel, hasAvailability, isExpiredInvite } from "../utils";
 
 import type { UserTableRow } from "./use-users";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -49,6 +50,7 @@ export const useUserColumns = ({
   },
   {
     id: "user",
+    accessorKey: "userName",
     header: "User",
     enableSorting: false,
     size: 280,
@@ -70,6 +72,7 @@ export const useUserColumns = ({
   },
   {
     id: "role",
+    accessorFn: (user) => ROLE_BADGE_CONFIG[user.role].label,
     header: "Role",
     enableSorting: false,
     size: 150,
@@ -86,31 +89,32 @@ export const useUserColumns = ({
   },
   {
     id: "availability",
+    accessorFn: (user) =>
+      hasAvailability(user) && user.availability
+        ? AVAILABILITY_BADGE_CONFIG[user.availability].label
+        : null,
     header: "Availability",
     enableSorting: false,
     size: 130,
-    cell: ({ row }) => {
-      const r = row.original;
-
-      if (r.source !== "user" || r.role !== "TECHNICIAN") return null;
-
-      return <UserAvailabilityBadge availability={r.availability} />;
-    },
+    cell: ({ row }) =>
+      hasAvailability(row.original) ? (
+        <UserAvailabilityBadge availability={row.original.availability} />
+      ) : null,
   },
   {
     id: "status",
+    accessorFn: getUserStatusLabel,
     header: "Status",
     enableSorting: false,
     size: 110,
     cell: ({ row }) => {
       const r = row.original;
       const cfg = STATUS_BADGE_CONFIG[r.displayStatus];
-      const isExpiredPending = r.source === "invite" && r.isExpired;
       return (
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${cfg.classes} ${isExpiredPending ? "opacity-60" : ""}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${cfg.classes} ${isExpiredInvite(r) ? "opacity-60" : ""}`}
         >
-          {isExpiredPending ? "Expired" : cfg.label}
+          {getUserStatusLabel(r)}
         </span>
       );
     },

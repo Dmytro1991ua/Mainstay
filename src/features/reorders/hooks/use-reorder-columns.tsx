@@ -20,6 +20,7 @@ export const useReorderColumns = ({ onAction }: UseReorderColumnsOptions): Colum
   return [
     {
       id: "item",
+      accessorFn: (reorder) => reorder.inventoryItem.name,
       header: "Item",
       enableSorting: false,
       size: 240,
@@ -34,6 +35,7 @@ export const useReorderColumns = ({ onAction }: UseReorderColumnsOptions): Colum
     },
     {
       id: "supplier",
+      accessorFn: (reorder) => reorder.inventoryItem.supplier,
       header: "Supplier",
       enableSorting: false,
       size: 140,
@@ -128,6 +130,7 @@ export const useReorderColumns = ({ onAction }: UseReorderColumnsOptions): Colum
     },
     {
       id: "reorderPoint",
+      accessorFn: (reorder) => reorder.inventoryItem.reorderPoint,
       header: "Reorder point",
       enableSorting: false,
       size: 110,

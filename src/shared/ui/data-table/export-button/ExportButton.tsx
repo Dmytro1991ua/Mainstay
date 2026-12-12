@@ -1,9 +1,8 @@
 import { Download } from "lucide-react";
-import { CSVLink } from "react-csv";
 
 import { Button } from "@/shared/ui/button";
 
-import { buildCSVString, buildExportFilename, getDataToExport } from "./utils";
+import { useExportButton } from "./use-export-button";
 
 import type { Table } from "@tanstack/react-table";
 
@@ -14,10 +13,7 @@ type ExportButtonProps<T> = {
 };
 
 export const ExportButton = <T,>({ table, filename, disabled }: ExportButtonProps<T>) => {
-  const csvString = buildCSVString(
-    getDataToExport(table.getVisibleLeafColumns(), table.getCoreRowModel()),
-  );
-  const exportFilename = buildExportFilename(filename, new Date());
+  const { exportRows } = useExportButton(table, filename);
 
   if (disabled) {
     return (
@@ -37,16 +33,15 @@ export const ExportButton = <T,>({ table, filename, disabled }: ExportButtonProp
   }
 
   return (
-    <CSVLink
+    <Button
+      variant="outline"
+      size="sm"
+      className="gap-1.5 border-accent bg-accent text-white hover:bg-accent/90 hover:text-white"
       aria-label="Export"
-      className="inline-flex h-7 items-center gap-1 rounded-[min(var(--radius-md),12px)] border border-accent bg-accent px-2.5 text-[0.8rem] font-medium text-white hover:bg-accent/90"
-      data={csvString}
-      headers={["sep=,"]}
-      filename={`${exportFilename}.csv`}
-      uFEFF
+      onClick={exportRows}
     >
       <Download className="size-3.5" />
       <span className="hidden sm:inline">Export</span>
-    </CSVLink>
+    </Button>
   );
 };

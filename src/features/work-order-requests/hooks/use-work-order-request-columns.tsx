@@ -21,6 +21,7 @@ export const useWorkOrderRequestColumns = (): ColumnDef<WorkOrderRequest>[] => {
     },
     {
       id: "requester",
+      accessorFn: (request) => request.requester.userName,
       header: "Requested by",
       enableSorting: false,
       size: 200,
