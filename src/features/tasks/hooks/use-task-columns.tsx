@@ -79,6 +79,7 @@ export const useTaskColumns = ({
     },
     {
       id: "assignee",
+      accessorFn: (task) => task.assignee?.userName,
       header: "Assignee",
       enableSorting: false,
       size: 180,
@@ -99,8 +100,9 @@ export const useTaskColumns = ({
     },
     {
       id: "dueDate",
+      accessorKey: "dueDate",
       header: "Due",
-      enableSorting: true,
+      enableSorting: false,
       size: 140,
       cell: ({ row }) => {
         const overdue = isTaskOverdue(row.original);

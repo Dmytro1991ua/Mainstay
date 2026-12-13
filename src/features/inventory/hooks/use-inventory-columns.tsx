@@ -102,6 +102,7 @@ export const useInventoryColumns = ({
     },
     {
       id: "status",
+      accessorFn: (item) => getInventoryStatus(item.quantity, item.minStockLevel),
       header: "Status",
       enableSorting: false,
       size: 120,

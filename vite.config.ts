@@ -26,7 +26,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["react-csv"],
     rolldownOptions: {
       moduleTypes: {
         ".jsx": "jsx",

@@ -1,6 +1,8 @@
 import { Avatar } from "@/shared/ui/avatar";
 import { formatUserName, getInitials } from "@/shared/utils";
 
+import { getUserDisplayName } from "../utils";
+
 type UserAvatarCellProps = {
   userName: string | null;
   email: string;
@@ -16,11 +18,13 @@ export const UserAvatarCell = ({ userName, email, isMe }: UserAvatarCellProps) =
     <div className="flex items-center gap-2.75">
       <Avatar initials={initials} className="size-8 text-[12px]" />
       <div className="flex items-center gap-1.5">
-        {userName ? (
-          <span className="text-[13.5px] font-medium text-text">{formatUserName(userName)}</span>
-        ) : (
-          <span className="text-[13px] italic text-text-3">Pending invite</span>
-        )}
+        <span
+          className={
+            userName ? "text-[13.5px] font-medium text-text" : "text-[13px] italic text-text-3"
+          }
+        >
+          {getUserDisplayName(userName)}
+        </span>
         {isMe && <span className="text-[11px] text-text-3">You</span>}
       </div>
     </div>
