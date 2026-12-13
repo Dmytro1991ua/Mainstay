@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getUserStatusLabel, hasAvailability } from "./utils";
+import { getUserDisplayName, getUserStatusLabel, hasAvailability } from "./utils";
 
 import type { UserTableRow } from "./config";
 
@@ -39,6 +39,16 @@ describe("getUserStatusLabel", () => {
         isExpired: false,
       }),
     ).toBe("Pending");
+  });
+});
+
+describe("getUserDisplayName", () => {
+  it("shows the formatted name the table shows", () => {
+    expect(getUserDisplayName("john_smith")).toBe("John Smith");
+  });
+
+  it("calls a user with no name yet a pending invite", () => {
+    expect(getUserDisplayName(null)).toBe("Pending invite");
   });
 });
 

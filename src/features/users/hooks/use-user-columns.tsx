@@ -6,7 +6,7 @@ import { UserAvatarCell } from "../components/UserAvatarCell";
 import { UserRoleCell } from "../components/UserRoleCell";
 import { UserRowActions } from "../components/UserRowActions";
 import { AVAILABILITY_BADGE_CONFIG, ROLE_BADGE_CONFIG, STATUS_BADGE_CONFIG } from "../config";
-import { getUserStatusLabel, hasAvailability, isExpiredInvite } from "../utils";
+import { getUserDisplayName, getUserStatusLabel, hasAvailability, isExpiredInvite } from "../utils";
 
 import type { UserTableRow } from "./use-users";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -50,7 +50,7 @@ export const useUserColumns = ({
   },
   {
     id: "user",
-    accessorKey: "userName",
+    accessorFn: (user) => getUserDisplayName(user.userName),
     header: "User",
     enableSorting: false,
     size: 280,

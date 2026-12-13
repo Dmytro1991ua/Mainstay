@@ -1,8 +1,14 @@
+import { formatUserName } from "@/shared/utils";
+
 import { STATUS_BADGE_CONFIG } from "./config";
 
 import type { UserTableRow } from "./config";
 
 const EXPIRED_INVITE_LABEL = "Expired";
+const PENDING_INVITE_LABEL = "Pending invite";
+
+export const getUserDisplayName = (userName: string | null): string =>
+  userName ? formatUserName(userName) : PENDING_INVITE_LABEL;
 
 export const isExpiredInvite = (row: UserTableRow): boolean =>
   row.source === "invite" && row.isExpired === true;

@@ -58,7 +58,7 @@ export const buildCSVFileContent = (data: string[][]): string =>
 const getAccessorValue = <T>(cell: Cell<T, unknown>): string => {
   const accessor = columnsValueAccessors[cell.column.id];
 
-  return accessor ? accessor(cell as Cell<unknown, unknown>) : formatToCSVValue(cell.getValue());
+  return formatToCSVValue(accessor ? accessor(cell as Cell<unknown, unknown>) : cell.getValue());
 };
 
 const getRowsValues = <T>(rowModel: RowModel<T>): string[][] =>
