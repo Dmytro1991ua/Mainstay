@@ -9,6 +9,7 @@ import { PageShell } from "@/shared/ui/page-shell";
 import { PLAIN_LAYOUT_TABS, REPORT_TABS } from "../config";
 
 import { AssetReliabilityReport } from "./AssetReliabilityReport";
+import { OnTimeMaintenanceReport } from "./OnTimeMaintenanceReport";
 import { SpendReport } from "./SpendReport";
 import { TechnicianWorkloadReport } from "./TechnicianWorkloadReport";
 import { ThroughputReport } from "./ThroughputReport";
@@ -71,6 +72,9 @@ export const ReportsPage = ({
       toolbar={tabControl}
     >
       {activeTab === "throughput" && <ThroughputReport />}
+      {activeTab === "onTime" && (
+        <OnTimeMaintenanceReport tableState={tableState} onSetTableState={onSetTableState} />
+      )}
       {activeTab === "spend" && <SpendReport />}
       {activeTab === "reliability" && (
         <AssetReliabilityReport tableState={tableState} onSetTableState={onSetTableState} />

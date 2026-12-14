@@ -10,6 +10,22 @@ export type SpendReport = components["schemas"]["SpendResponse"]["data"];
 export type SpendGranularity = SpendReport["groupBy"];
 export type TechnicianWorkloadRow = components["schemas"]["TechnicianWorkloadRow"];
 
+type OnTimeMaintenanceReport = components["schemas"]["MaintenanceComplianceResponse"]["data"];
+export type OnTimeGrouping = OnTimeMaintenanceReport["groupBy"];
+export type OnTimeFigures = OnTimeMaintenanceReport["summary"];
+export type OnTimeRow = OnTimeMaintenanceReport["rows"][number];
+
+export type OnTimeMaintenancePage = PaginatedResponse<OnTimeRow> &
+  Pick<OnTimeMaintenanceReport, "summary" | "allowedDelayDays">;
+
+export type OnTimeParams = {
+  from?: string;
+  to?: string;
+  groupBy?: OnTimeGrouping;
+  page?: number;
+  limit?: number;
+};
+
 export type SpendParams = {
   from?: string;
   to?: string;
@@ -88,6 +104,18 @@ export const fetchTechnicianWorkload = async (
   );
 
   return { data: res.data.data, meta: res.data.meta };
+};
+
+export const fetchOnTimeMaintenance = async (
+  params: OnTimeParams,
+): Promise<OnTimeMaintenancePage> => {
+  const res = await axiosInstance.get<components["schemas"]["MaintenanceComplianceResponse"]>(
+    "/reports/maintenance-compliance",
+    { params },
+  );
+  const { rows, summary, allowedDelayDays } = res.data.data;
+
+  return { data: rows, meta: res.data.meta, summary, allowedDelayDays };
 };
 
 export const fetchSpend = async (params: SpendParams): Promise<SpendReport> => {

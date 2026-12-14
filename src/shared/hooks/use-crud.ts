@@ -20,10 +20,14 @@ export const flattenPages = <TItem>(data: InfinitePages<TItem>): TItem[] =>
 export const getTotal = <TItem>(data: InfinitePages<TItem>): number =>
   data?.pages[0]?.meta.total ?? 0;
 
-export const useInfiniteQueryList = <TItem, TParams extends { page?: number }>(
+export const useInfiniteQueryList = <
+  TItem,
+  TParams extends { page?: number },
+  TPage extends PaginatedResponse<TItem> = PaginatedResponse<TItem>,
+>(
   queryKey: string,
   params: TParams,
-  fetcher: (params: TParams & { page: number }) => Promise<PaginatedResponse<TItem>>,
+  fetcher: (params: TParams & { page: number }) => Promise<TPage>,
   options?: { enabled?: boolean },
 ) =>
   useInfiniteQuery({

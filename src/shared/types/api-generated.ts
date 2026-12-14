@@ -2978,6 +2978,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/maintenance-compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Was scheduled maintenance done on time? Counts the tasks created by maintenance schedules whose due day (the later of due date and creation) falls in the range. On time = completed by the end of the third day after the due day; late = completed after that; missed = not completed and that deadline has passed; stillOpen = deadline not reached, left out of onTimePercent. Cancelled tasks, tasks completed before completion times were recorded, and tasks whose schedule was deleted are not counted. Rows are per asset or technician (current assignee), worst first. Days are UTC; a plain-date 'to' includes that whole day. Defaults to the last 90 days. ADMIN/MANAGER only. */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string | null;
+                    to?: string | null;
+                    groupBy?: "asset" | "technician";
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Overall figures and one row per asset or technician */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MaintenanceComplianceResponse"];
+                    };
+                };
+                /** @description Invalid query, e.g. 'from' after 'to' */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADMIN or MANAGER role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tasks/{id}/comments": {
         parameters: {
             query?: never;
@@ -6074,6 +6134,56 @@ export interface components {
                         bucket: string;
                     }[];
                 };
+            };
+        };
+        MaintenanceComplianceResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: {
+                /** Format: date-time */
+                from: string;
+                /** Format: date-time */
+                to: string;
+                /** @enum {string} */
+                groupBy: "asset" | "technician";
+                /** @example 3 */
+                allowedDelayDays: number;
+                summary: {
+                    /** @example 38 */
+                    onTime: number;
+                    /** @example 5 */
+                    late: number;
+                    /** @example 2 */
+                    missed: number;
+                    /** @example 4 */
+                    stillOpen: number;
+                    /** @example 84.4 */
+                    onTimePercent: number | null;
+                };
+                rows: {
+                    /** @example 38 */
+                    onTime: number;
+                    /** @example 5 */
+                    late: number;
+                    /** @example 2 */
+                    missed: number;
+                    /** @example 4 */
+                    stillOpen: number;
+                    /** @example 84.4 */
+                    onTimePercent: number | null;
+                    /**
+                     * Format: uuid
+                     * @description null = no asset / unassigned
+                     */
+                    id: string | null;
+                    name: string | null;
+                }[];
+            };
+            meta: {
+                total: number;
+                page: number;
+                limit: number;
+                pages: number;
             };
         };
         TaskCommentsListResponse: {
