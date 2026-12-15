@@ -49,7 +49,7 @@ export const OnTimeSummaryCards = ({ summary, allowedDelayDays }: OnTimeSummaryC
     {
       label: "Still open",
       value: formatCount(summary.stillOpen),
-      hint: "Not in the rate until due",
+      hint: "Not in the rate until its deadline",
     },
   ];
 
