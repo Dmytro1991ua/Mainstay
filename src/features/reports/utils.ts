@@ -1,18 +1,30 @@
-import { format, parseISO, subMonths, subWeeks } from "date-fns";
+import { format, parseISO, subDays, subMonths, subWeeks } from "date-fns";
 
 import type { TableUrlState } from "@/shared/ui/data-table";
 import type { DateRange } from "@/shared/ui/date-picker";
 
+import {
+  ON_TIME_FAIR_MIN_PERCENT,
+  ON_TIME_GOOD_MIN_PERCENT,
+  ON_TIME_GROUPING_LABELS,
+  ON_TIME_GROUPING_OPTIONS,
+} from "./config";
+
 import type {
+  OnTimeFigures,
+  OnTimeGrouping,
+  OnTimeRow,
   ReliabilityListParams,
   ReliabilitySortBy,
   TechnicianListParams,
   TechnicianSortBy,
   ThroughputGranularity,
 } from "./api/reports.api";
+import type { OnTimeTone } from "./types";
 
 const DEFAULT_RANGE_WEEKS = 12;
 const DEFAULT_SPEND_RANGE_MONTHS = 12;
+const DEFAULT_ON_TIME_RANGE_DAYS = 90;
 
 export const getDefaultRange = (): DateRange => ({
   from: subWeeks(new Date(), DEFAULT_RANGE_WEEKS),
@@ -21,6 +33,11 @@ export const getDefaultRange = (): DateRange => ({
 
 export const getDefaultSpendRange = (): DateRange => ({
   from: subMonths(new Date(), DEFAULT_SPEND_RANGE_MONTHS),
+  to: new Date(),
+});
+
+export const getDefaultOnTimeRange = (): DateRange => ({
+  from: subDays(new Date(), DEFAULT_ON_TIME_RANGE_DAYS),
   to: new Date(),
 });
 
@@ -61,6 +78,36 @@ export const formatCompletionRate = (rate: number | null): string =>
 
 export const formatDays = (days: number | null): string =>
   days == null ? "—" : `${days.toFixed(1)}d`;
+
+export const formatCount = (count: number): string => count.toLocaleString("en-US");
+
+const percentFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+
+export const formatOnTimePercent = (percent: number | null): string =>
+  percent == null ? "—" : `${percentFormatter.format(percent)}%`;
+
+export const isOnTimeGrouping = (value: string): value is OnTimeGrouping =>
+  ON_TIME_GROUPING_OPTIONS.some((option) => option.value === value);
+
+export const getOnTimeTone = (percent: number | null): OnTimeTone => {
+  if (percent == null) return "unrated";
+  if (percent >= ON_TIME_GOOD_MIN_PERCENT) return "good";
+  if (percent >= ON_TIME_FAIR_MIN_PERCENT) return "fair";
+
+  return "poor";
+};
+
+export const formatOnTimeRule = (allowedDelayDays: number): string =>
+  `Done within ${allowedDelayDays} ${allowedDelayDays === 1 ? "day" : "days"} of the due day`;
+
+export const countRatedTasks = ({ onTime, late, missed }: OnTimeFigures): number =>
+  onTime + late + missed;
+
+export const hasScheduledTasks = (figures: OnTimeFigures): boolean =>
+  countRatedTasks(figures) + figures.stillOpen > 0;
+
+export const getOnTimeRowName = (row: OnTimeRow, groupBy: OnTimeGrouping): string =>
+  row.name ?? ON_TIME_GROUPING_LABELS[groupBy].ungrouped;
 
 export const buildReliabilityParams = (
   tableState: TableUrlState,

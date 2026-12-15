@@ -4,10 +4,14 @@ import { useInfiniteQueryList } from "@/shared/hooks/use-crud";
 
 import {
   fetchAssetReliability,
+  fetchOnTimeMaintenance,
   fetchSpend,
   fetchTechnicianWorkload,
   fetchThroughput,
   type AssetReliabilityRow,
+  type OnTimeMaintenancePage,
+  type OnTimeParams,
+  type OnTimeRow,
   type ReliabilityListParams,
   type SpendParams,
   type TechnicianListParams,
@@ -16,6 +20,7 @@ import {
 } from "../api/reports.api";
 
 export const REPORTS_KEY = "reports";
+export const ON_TIME_MAINTENANCE_KEY = `${REPORTS_KEY}-on-time`;
 
 export const useReliabilityQuery = (params: ReliabilityListParams) =>
   useInfiniteQueryList<AssetReliabilityRow, ReliabilityListParams>(
@@ -29,6 +34,13 @@ export const useTechnicianWorkloadQuery = (params: TechnicianListParams) =>
     `${REPORTS_KEY}-technicians`,
     params,
     fetchTechnicianWorkload,
+  );
+
+export const useOnTimeMaintenanceQuery = (params: OnTimeParams) =>
+  useInfiniteQueryList<OnTimeRow, OnTimeParams, OnTimeMaintenancePage>(
+    ON_TIME_MAINTENANCE_KEY,
+    params,
+    fetchOnTimeMaintenance,
   );
 
 export const useThroughputQuery = (params: ThroughputParams) =>
