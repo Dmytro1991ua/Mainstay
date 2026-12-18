@@ -65,9 +65,10 @@ export const EntityName = ({
           {name}
         </Link>
       );
-    // Downtime and time entries have no page of their own.
+    // Downtime, time entries and suppliers have no page of their own.
     case "ASSET_DOWNTIME":
     case "TASK_TIME_ENTRY":
+    case "SUPPLIER":
       return <span>{name}</span>;
     default: {
       const unhandled: never = entityType;

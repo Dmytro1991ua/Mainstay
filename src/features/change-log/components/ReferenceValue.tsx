@@ -31,6 +31,12 @@ export const ReferenceValue = ({ kind, id }: ReferenceValueProps) => {
           Meter
         </span>
       );
+    case "supplier":
+      return (
+        <span title={id} className="text-text-3">
+          Supplier
+        </span>
+      );
     default: {
       const unhandled: never = kind;
       return unhandled;

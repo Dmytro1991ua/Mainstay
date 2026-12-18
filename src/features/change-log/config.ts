@@ -15,6 +15,7 @@ export const ENTITY_TYPE_LABELS: Record<ChangeLogEntityType, string> = {
   RECURRING_TASK: "Schedule",
   USER: "User",
   INVENTORY_ITEM: "Inventory item",
+  SUPPLIER: "Supplier",
 };
 
 // The server decides which fields it records, so these are not exhaustive on purpose:
@@ -60,8 +61,13 @@ export const FIELD_LABELS: Record<string, string> = {
   minStockLevel: "Minimum stock",
   reorderPoint: "Reorder point",
   reorderQuantity: "Reorder quantity",
+  // Older stock-item entries recorded the typed name; newer ones record the supplier record.
   supplier: "Supplier",
+  supplierId: "Supplier",
   unitCost: "Unit cost",
+  contactName: "Contact name",
+  phone: "Phone",
+  notes: "Notes",
 };
 
 export const FIELD_KINDS: Record<string, FieldKind> = {
@@ -95,6 +101,7 @@ export const FIELD_KINDS: Record<string, FieldKind> = {
   assetId: "asset",
   taskId: "task",
   meterId: "meter",
+  supplierId: "supplier",
   password: "secret",
 };
 

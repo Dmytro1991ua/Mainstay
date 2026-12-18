@@ -979,7 +979,7 @@ export interface paths {
                     page?: number;
                     limit?: number;
                     action?: "CREATE" | "UPDATE" | "DELETE";
-                    entityType?: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM";
+                    entityType?: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM" | "SUPPLIER";
                     entityId?: string;
                     userId?: string;
                     from?: string | null;
@@ -3036,6 +3036,238 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List suppliers with the number of stock items that use each. Supports pagination, search (name, contact, email), sorting, and an `isActive` filter. Defaults to name A–Z. */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    limit?: number;
+                    sortBy?: "name" | "createdAt";
+                    sortOrder?: "asc" | "desc";
+                    search?: string;
+                    isActive?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated list of suppliers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierListResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** @description Create a supplier. Requires ADMIN or MANAGER role. The name must be unique, ignoring case. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateSupplierInput"];
+                };
+            };
+            responses: {
+                /** @description Supplier created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierResponse"];
+                    };
+                };
+                /** @description Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A supplier with this name already exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suppliers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Get a single supplier by ID. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Supplier found */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierResponse"];
+                    };
+                };
+                /** @description Supplier not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** @description Delete a supplier. ADMIN only. Refused while any stock item uses it: move those items, or deactivate the supplier instead. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Supplier deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ADMIN role required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Supplier not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Stock items still use this supplier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** @description Edit a supplier. Requires ADMIN or MANAGER role. Send `isActive: false` to deactivate: the supplier can no longer be picked for stock items, and items already linked keep it. Contact fields accept null to clear them. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSupplierInput"];
+                };
+            };
+            responses: {
+                /** @description Supplier updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierResponse"];
+                    };
+                };
+                /** @description Insufficient permissions */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Supplier not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A supplier with this name already exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/tasks/{id}/comments": {
@@ -5325,7 +5557,7 @@ export interface components {
             /** @enum {string} */
             action: "CREATE" | "UPDATE" | "DELETE";
             /** @enum {string} */
-            entityType: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM";
+            entityType: "ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM" | "SUPPLIER";
             entityId: string;
             /** @example Forklift 3 */
             entityLabel: string | null;
@@ -5352,7 +5584,7 @@ export interface components {
             success: true;
             data: {
                 actions: ("CREATE" | "UPDATE" | "DELETE")[];
-                entityTypes: ("ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM")[];
+                entityTypes: ("ASSET" | "ASSET_DOWNTIME" | "TASK" | "TASK_TIME_ENTRY" | "RECURRING_TASK" | "USER" | "INVENTORY_ITEM" | "SUPPLIER")[];
                 users: {
                     /** Format: uuid */
                     id: string;
@@ -5557,6 +5789,8 @@ export interface components {
             reorderPoint: number | null;
             reorderQuantity: number | null;
             supplier: string | null;
+            /** Format: uuid */
+            supplierId: string | null;
             /** @example 8.50 */
             unitCost: string | null;
             /** Format: date-time */
@@ -5584,7 +5818,12 @@ export interface components {
             reorderPoint?: number | null;
             /** @example 20 */
             reorderQuantity?: number;
-            /** @example Acme Supplies */
+            /** Format: uuid */
+            supplierId?: string;
+            /**
+             * @deprecated
+             * @description Removed: send supplierId. Any value is refused.
+             */
             supplier?: string;
             /** @example 8.50 */
             unitCost?: string;
@@ -5606,8 +5845,8 @@ export interface components {
             reorderPoint?: number | null;
             /** @example 20 */
             reorderQuantity?: number | null;
-            /** @example Acme Supplies */
-            supplier?: string | null;
+            /** Format: uuid */
+            supplierId?: string | null;
             /** @example 8.50 */
             unitCost?: string | null;
         };
@@ -5946,6 +6185,13 @@ export interface components {
                 minStockLevel: number;
                 reorderPoint: number | null;
                 supplier: string | null;
+                /** Format: uuid */
+                supplierId: string | null;
+                supplierContact: {
+                    contactName: string | null;
+                    phone: string | null;
+                    email: string | null;
+                } | null;
             };
             /** Format: date-time */
             createdAt: string;
@@ -6185,6 +6431,70 @@ export interface components {
                 limit: number;
                 pages: number;
             };
+        };
+        SupplierListResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["Supplier"][];
+            meta: {
+                total: number;
+                page: number;
+                limit: number;
+                pages: number;
+            };
+        };
+        Supplier: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contactName: string | null;
+            phone: string | null;
+            email: string | null;
+            notes: string | null;
+            isActive: boolean;
+            /** @description Stock items that use this supplier */
+            itemCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupplierResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["Supplier"];
+        };
+        CreateSupplierInput: {
+            /** @example Grainger Industrial Supply */
+            name: string;
+            /** @example Dana Whitfield */
+            contactName?: string;
+            /** @example +1 555 0100 */
+            phone?: string;
+            /**
+             * Format: email
+             * @example orders@grainger-demo.example.com
+             */
+            email?: string;
+            /** @example Delivers Tuesdays and Thursdays */
+            notes?: string;
+        };
+        UpdateSupplierInput: {
+            /** @example Grainger Industrial Supply */
+            name?: string;
+            /** @example Dana Whitfield */
+            contactName?: string | null;
+            /** @example +1 555 0100 */
+            phone?: string | null;
+            /**
+             * Format: email
+             * @example orders@grainger-demo.example.com
+             */
+            email?: string | null;
+            /** @example Delivers Tuesdays and Thursdays */
+            notes?: string | null;
+            /** @example false */
+            isActive?: boolean;
         };
         TaskCommentsListResponse: {
             /** @enum {boolean} */
