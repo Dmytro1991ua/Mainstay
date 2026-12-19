@@ -3,9 +3,10 @@ import { toNumber as _toNumber } from "lodash";
 import { useState } from "react";
 
 import { useFormState } from "@/shared/hooks/use-form-state";
-import { getApiErrorMessage, getApiErrorStatus } from "@/shared/lib/api-error";
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
+import { getSupplierIdChange } from "../utils";
 import { FORM_DEFAULTS, inventoryFormSchema, type InventoryFormValues } from "../validation";
 
 import { useCreateInventory, useUpdateInventory } from "./use-inventory";
@@ -42,7 +43,7 @@ export const useInventoryForm = () => {
       minStockLevel: String(item.minStockLevel),
       reorderPoint: item.reorderPoint == null ? "" : String(item.reorderPoint),
       reorderQuantity: item.reorderQuantity == null ? "" : String(item.reorderQuantity),
-      supplier: item.supplier ?? "",
+      supplierId: item.supplierId ?? "",
       unitCost: item.unitCost ?? "",
     });
     setSheetMode({ type: "edit", item });
@@ -59,7 +60,7 @@ export const useInventoryForm = () => {
         reorderPoint: values.reorderPoint === "" ? undefined : _toNumber(values.reorderPoint),
         reorderQuantity:
           values.reorderQuantity === "" ? undefined : _toNumber(values.reorderQuantity),
-        supplier: values.supplier || undefined,
+        supplierId: values.supplierId || undefined,
         unitCost: values.unitCost || undefined,
       });
 
@@ -67,20 +68,14 @@ export const useInventoryForm = () => {
 
       closeSheet();
     } catch (err) {
-      if (getApiErrorStatus(err) === 409) {
-        toast.error("Serial number already taken", {
-          description: "Use a unique serial number for this item.",
-        });
-      } else {
-        toast.error("Failed to add item", { description: getApiErrorMessage(err) });
-      }
+      toast.error("Failed to add item", { description: getApiErrorMessage(err) });
     }
   };
 
-  const saveEdit = async (values: InventoryFormValues, id: string) => {
+  const saveEdit = async (values: InventoryFormValues, item: InventoryItem) => {
     try {
       await updateMutation.mutateAsync({
-        id,
+        id: item.id,
         data: {
           name: values.name,
           category: values.category as CreateInventoryItemInput["category"],
@@ -89,7 +84,7 @@ export const useInventoryForm = () => {
           // "" clears the field on update (server accepts null).
           reorderPoint: values.reorderPoint === "" ? null : _toNumber(values.reorderPoint),
           reorderQuantity: values.reorderQuantity === "" ? null : _toNumber(values.reorderQuantity),
-          supplier: values.supplier || null,
+          ...getSupplierIdChange(values.supplierId, item.supplierId),
           unitCost: values.unitCost || null,
         },
       });
@@ -108,7 +103,7 @@ export const useInventoryForm = () => {
     if (sheetMode.type === "add") {
       await saveAdd(values);
     } else {
-      await saveEdit(values, sheetMode.item.id);
+      await saveEdit(values, sheetMode.item);
     }
   });
 

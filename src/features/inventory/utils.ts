@@ -36,3 +36,13 @@ export const buildInventoryParams = (
     limit: 25,
   };
 };
+
+/**
+ * The supplier part of an update: only a changed supplier is sent, so an item whose supplier was
+ * deactivated can still be saved. "" in the form means no supplier.
+ */
+export const getSupplierIdChange = (
+  pickedSupplierId: string,
+  currentSupplierId: string | null,
+): { supplierId?: string | null } =>
+  pickedSupplierId === (currentSupplierId ?? "") ? {} : { supplierId: pickedSupplierId || null };
