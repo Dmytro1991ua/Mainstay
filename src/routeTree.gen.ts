@@ -20,6 +20,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-pa
 import { Route as AppWorkOrderRequestsRouteImport } from './routes/_app.work-order-requests'
 import { Route as AppUsersRouteImport } from './routes/_app.users'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
+import { Route as AppSuppliersRouteImport } from './routes/_app.suppliers'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppReordersRouteImport } from './routes/_app.reorders'
@@ -32,6 +33,7 @@ import { Route as AppAssetsRouteImport } from './routes/_app.assets'
 import { Route as AppWorkOrderRequestsIndexRouteImport } from './routes/_app.work-order-requests.index'
 import { Route as AppUsersIndexRouteImport } from './routes/_app.users.index'
 import { Route as AppTasksIndexRouteImport } from './routes/_app.tasks.index'
+import { Route as AppSuppliersIndexRouteImport } from './routes/_app.suppliers.index'
 import { Route as AppReportsIndexRouteImport } from './routes/_app.reports.index'
 import { Route as AppReordersIndexRouteImport } from './routes/_app.reorders.index'
 import { Route as AppRecurringTasksIndexRouteImport } from './routes/_app.recurring-tasks.index'
@@ -97,6 +99,11 @@ const AppTasksRoute = AppTasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSuppliersRoute = AppSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -157,6 +164,11 @@ const AppTasksIndexRoute = AppTasksIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppTasksRoute,
+} as any)
+const AppSuppliersIndexRoute = AppSuppliersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSuppliersRoute,
 } as any)
 const AppReportsIndexRoute = AppReportsIndexRouteImport.update({
   id: '/',
@@ -227,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/reorders': typeof AppReordersRouteWithChildren
   '/reports': typeof AppReportsRouteWithChildren
   '/settings': typeof AppSettingsRoute
+  '/suppliers': typeof AppSuppliersRouteWithChildren
   '/tasks': typeof AppTasksRouteWithChildren
   '/users': typeof AppUsersRouteWithChildren
   '/work-order-requests': typeof AppWorkOrderRequestsRouteWithChildren
@@ -246,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/recurring-tasks/': typeof AppRecurringTasksIndexRoute
   '/reorders/': typeof AppReordersIndexRoute
   '/reports/': typeof AppReportsIndexRoute
+  '/suppliers/': typeof AppSuppliersIndexRoute
   '/tasks/': typeof AppTasksIndexRoute
   '/users/': typeof AppUsersIndexRoute
   '/work-order-requests/': typeof AppWorkOrderRequestsIndexRoute
@@ -272,6 +286,7 @@ export interface FileRoutesByTo {
   '/recurring-tasks': typeof AppRecurringTasksIndexRoute
   '/reorders': typeof AppReordersIndexRoute
   '/reports': typeof AppReportsIndexRoute
+  '/suppliers': typeof AppSuppliersIndexRoute
   '/tasks': typeof AppTasksIndexRoute
   '/users': typeof AppUsersIndexRoute
   '/work-order-requests': typeof AppWorkOrderRequestsIndexRoute
@@ -290,6 +305,7 @@ export interface FileRoutesById {
   '/_app/reorders': typeof AppReordersRouteWithChildren
   '/_app/reports': typeof AppReportsRouteWithChildren
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/suppliers': typeof AppSuppliersRouteWithChildren
   '/_app/tasks': typeof AppTasksRouteWithChildren
   '/_app/users': typeof AppUsersRouteWithChildren
   '/_app/work-order-requests': typeof AppWorkOrderRequestsRouteWithChildren
@@ -309,6 +325,7 @@ export interface FileRoutesById {
   '/_app/recurring-tasks/': typeof AppRecurringTasksIndexRoute
   '/_app/reorders/': typeof AppReordersIndexRoute
   '/_app/reports/': typeof AppReportsIndexRoute
+  '/_app/suppliers/': typeof AppSuppliersIndexRoute
   '/_app/tasks/': typeof AppTasksIndexRoute
   '/_app/users/': typeof AppUsersIndexRoute
   '/_app/work-order-requests/': typeof AppWorkOrderRequestsIndexRoute
@@ -326,6 +343,7 @@ export interface FileRouteTypes {
     | '/reorders'
     | '/reports'
     | '/settings'
+    | '/suppliers'
     | '/tasks'
     | '/users'
     | '/work-order-requests'
@@ -345,6 +363,7 @@ export interface FileRouteTypes {
     | '/recurring-tasks/'
     | '/reorders/'
     | '/reports/'
+    | '/suppliers/'
     | '/tasks/'
     | '/users/'
     | '/work-order-requests/'
@@ -371,6 +390,7 @@ export interface FileRouteTypes {
     | '/recurring-tasks'
     | '/reorders'
     | '/reports'
+    | '/suppliers'
     | '/tasks'
     | '/users'
     | '/work-order-requests'
@@ -388,6 +408,7 @@ export interface FileRouteTypes {
     | '/_app/reorders'
     | '/_app/reports'
     | '/_app/settings'
+    | '/_app/suppliers'
     | '/_app/tasks'
     | '/_app/users'
     | '/_app/work-order-requests'
@@ -407,6 +428,7 @@ export interface FileRouteTypes {
     | '/_app/recurring-tasks/'
     | '/_app/reorders/'
     | '/_app/reports/'
+    | '/_app/suppliers/'
     | '/_app/tasks/'
     | '/_app/users/'
     | '/_app/work-order-requests/'
@@ -498,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTasksRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/suppliers': {
+      id: '/_app/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof AppSuppliersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -581,6 +610,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/tasks/'
       preLoaderRoute: typeof AppTasksIndexRouteImport
       parentRoute: typeof AppTasksRoute
+    }
+    '/_app/suppliers/': {
+      id: '/_app/suppliers/'
+      path: '/'
+      fullPath: '/suppliers/'
+      preLoaderRoute: typeof AppSuppliersIndexRouteImport
+      parentRoute: typeof AppSuppliersRoute
     }
     '/_app/reports/': {
       id: '/_app/reports/'
@@ -727,6 +763,18 @@ const AppReportsRouteWithChildren = AppReportsRoute._addFileChildren(
   AppReportsRouteChildren,
 )
 
+interface AppSuppliersRouteChildren {
+  AppSuppliersIndexRoute: typeof AppSuppliersIndexRoute
+}
+
+const AppSuppliersRouteChildren: AppSuppliersRouteChildren = {
+  AppSuppliersIndexRoute: AppSuppliersIndexRoute,
+}
+
+const AppSuppliersRouteWithChildren = AppSuppliersRoute._addFileChildren(
+  AppSuppliersRouteChildren,
+)
+
 interface AppTasksRouteChildren {
   AppTasksTaskIdRoute: typeof AppTasksTaskIdRoute
   AppTasksIndexRoute: typeof AppTasksIndexRoute
@@ -778,6 +826,7 @@ interface AppRouteChildren {
   AppReordersRoute: typeof AppReordersRouteWithChildren
   AppReportsRoute: typeof AppReportsRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSuppliersRoute: typeof AppSuppliersRouteWithChildren
   AppTasksRoute: typeof AppTasksRouteWithChildren
   AppUsersRoute: typeof AppUsersRouteWithChildren
   AppWorkOrderRequestsRoute: typeof AppWorkOrderRequestsRouteWithChildren
@@ -793,6 +842,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReordersRoute: AppReordersRouteWithChildren,
   AppReportsRoute: AppReportsRouteWithChildren,
   AppSettingsRoute: AppSettingsRoute,
+  AppSuppliersRoute: AppSuppliersRouteWithChildren,
   AppTasksRoute: AppTasksRouteWithChildren,
   AppUsersRoute: AppUsersRouteWithChildren,
   AppWorkOrderRequestsRoute: AppWorkOrderRequestsRouteWithChildren,

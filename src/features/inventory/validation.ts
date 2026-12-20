@@ -10,7 +10,7 @@ export const FORM_DEFAULTS: InventoryFormValues = {
   minStockLevel: "0",
   reorderPoint: "",
   reorderQuantity: "",
-  supplier: "",
+  supplierId: "",
   unitCost: "",
 };
 
@@ -40,7 +40,8 @@ export const inventoryFormSchema = z.object({
   minStockLevel: numericField,
   reorderPoint: optionalNumericField,
   reorderQuantity: optionalNumericField,
-  supplier: z.string(),
+  // "" means no supplier.
+  supplierId: z.string(),
   unitCost: optionalMoneyField,
 });
 

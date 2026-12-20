@@ -1,6 +1,6 @@
 import type { ChangeLogFilters } from "./api/change-log-api";
 
-export type ReferenceKind = "user" | "asset" | "task" | "meter";
+export type ReferenceKind = "user" | "asset" | "task" | "meter" | "supplier";
 
 /** An update that set an empty field or emptied a filled one. */
 export type FieldChangeFlag = "ADDED" | "CLEARED";

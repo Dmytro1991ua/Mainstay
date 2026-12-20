@@ -6,7 +6,10 @@ import { FormSheet, FormSheetFooter } from "@/shared/ui/sheet";
 
 import { INVENTORY_FORM_FIELDS } from "../config";
 import { useInventoryCategoriesQuery } from "../hooks/use-inventory";
+import { useSupplierOptions } from "../hooks/use-supplier-options";
 import { formatCategoryLabel } from "../utils";
+
+import { SupplierField } from "./SupplierField";
 
 import type { SheetMode } from "../types";
 import type { InventoryFormValues } from "../validation";
@@ -38,6 +41,7 @@ export const InventoryFormSheet = ({
   const { data: categories } = useInventoryCategoriesQuery();
   const categoryOptions =
     categories?.map((c) => ({ value: c, label: formatCategoryLabel(c) })) ?? [];
+  const supplierOptions = useSupplierOptions(sheetMode);
 
   return (
     <FormSheet
@@ -90,6 +94,13 @@ export const InventoryFormSheet = ({
             )}
           </div>
         ))}
+        <div className="sm:col-span-2">
+          <Controller
+            name="supplierId"
+            control={control}
+            render={({ field }) => <SupplierField field={field} {...supplierOptions} />}
+          />
+        </div>
       </div>
     </FormSheet>
   );

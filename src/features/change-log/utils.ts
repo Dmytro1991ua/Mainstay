@@ -35,6 +35,7 @@ const formatScalar = (kind: FieldKind, value: unknown): ChangeValue => {
     case "asset":
     case "task":
     case "meter":
+    case "supplier":
       return typeof value === "string"
         ? { type: "reference", kind, id: value }
         : toText(String(value));
