@@ -152,10 +152,21 @@ describe("suppliers page", () => {
     expect(toast.success).toHaveBeenCalledWith("Supplier deactivated", expect.anything());
   });
 
-  it("disables the status button while the change is saving", async () => {
+  it("keeps the status button disabled until the list shows the new status", async () => {
     let finishUpdate = () => {};
+    let finishReload = () => {};
+    let listRequests = 0;
     server.use(
-      http.get("*/suppliers", () => listOf([acme])),
+      http.get("*/suppliers", async () => {
+        listRequests += 1;
+        if (listRequests === 1) return listOf([acme]);
+
+        await new Promise<void>((resolve) => {
+          finishReload = resolve;
+        });
+
+        return listOf([{ ...acme, isActive: false }]);
+      }),
       http.patch(`*/suppliers/${ACME_ID}`, async () => {
         await new Promise<void>((resolve) => {
           finishUpdate = resolve;
@@ -173,7 +184,11 @@ describe("suppliers page", () => {
     expect(screen.getByTitle("Edit Acme Supplies")).toBeEnabled();
 
     finishUpdate();
-    await waitFor(() => expect(getDeactivateButton()).toBeEnabled());
+    await waitFor(() => expect(listRequests).toBe(2));
+    expect(getDeactivateButton()).toBeDisabled();
+
+    finishReload();
+    await waitFor(() => expect(screen.getByTitle("Reactivate Acme Supplies")).toBeEnabled());
   });
 
   it("explains why a supplier in use can't be deleted", async () => {

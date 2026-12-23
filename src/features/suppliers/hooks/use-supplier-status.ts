@@ -1,12 +1,15 @@
+import { useIsFetching } from "@tanstack/react-query";
+
 import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
-import { useUpdateSupplier } from "./use-suppliers";
+import { SUPPLIERS_KEY, useUpdateSupplier } from "./use-suppliers";
 
 import type { Supplier } from "../api/suppliers.api";
 
 export const useSupplierStatus = () => {
   const updateMutation = useUpdateSupplier();
+  const isListReloading = useIsFetching({ queryKey: [SUPPLIERS_KEY] }) > 0;
 
   const setActive = async (supplier: Supplier, isActive: boolean) => {
     try {
@@ -25,6 +28,8 @@ export const useSupplierStatus = () => {
   return {
     deactivate: (supplier: Supplier) => setActive(supplier, false),
     reactivate: (supplier: Supplier) => setActive(supplier, true),
-    updatingSupplierId: updateMutation.isPending ? updateMutation.variables.id : undefined,
+    // Busy until the list shows the new status too; the reload starts when the save returns.
+    updatingSupplierId:
+      updateMutation.isPending || isListReloading ? updateMutation.variables?.id : undefined,
   };
 };
