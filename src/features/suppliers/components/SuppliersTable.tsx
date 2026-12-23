@@ -35,7 +35,7 @@ export const SuppliersTable = ({ tableState, onSetTableState }: SuppliersTablePr
   const { openEdit, openAdd, form, isSaving, handleSave, sheetMode, closeSheet } =
     useSupplierForm();
   const { isDeleting, openDelete, deleteTarget, handleDelete, closeDelete } = useSupplierDelete();
-  const { deactivate, reactivate } = useSupplierStatus();
+  const { deactivate, reactivate, updatingSupplierId } = useSupplierStatus();
 
   const columns = useSupplierColumns({
     canManage,
@@ -44,6 +44,7 @@ export const SuppliersTable = ({ tableState, onSetTableState }: SuppliersTablePr
     onDelete: openDelete,
     onDeactivate: deactivate,
     onReactivate: reactivate,
+    updatingSupplierId,
   });
 
   const isFiltered = Boolean(tableState.search) || Boolean(tableState.filters?.status?.length);

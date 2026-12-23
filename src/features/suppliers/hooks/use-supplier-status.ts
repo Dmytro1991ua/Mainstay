@@ -25,5 +25,6 @@ export const useSupplierStatus = () => {
   return {
     deactivate: (supplier: Supplier) => setActive(supplier, false),
     reactivate: (supplier: Supplier) => setActive(supplier, true),
+    updatingSupplierId: updateMutation.isPending ? updateMutation.variables.id : undefined,
   };
 };

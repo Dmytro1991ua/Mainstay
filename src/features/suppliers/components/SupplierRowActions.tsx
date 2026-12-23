@@ -11,6 +11,7 @@ type ActionConfig = {
   icon: LucideIcon;
   onClick: () => void;
   hoverClass: string;
+  isDisabled?: boolean;
 };
 
 type SupplierRowActionsProps = {
@@ -20,6 +21,7 @@ type SupplierRowActionsProps = {
   onDelete: (supplier: Supplier) => void;
   onDeactivate: (supplier: Supplier) => void;
   onReactivate: (supplier: Supplier) => void;
+  isUpdatingStatus: boolean;
 };
 
 export const SupplierRowActions = ({
@@ -29,6 +31,7 @@ export const SupplierRowActions = ({
   onDelete,
   onDeactivate,
   onReactivate,
+  isUpdatingStatus,
 }: SupplierRowActionsProps) => {
   const actions: ActionConfig[] = [
     supplier.isActive
@@ -37,12 +40,14 @@ export const SupplierRowActions = ({
           icon: PowerOff,
           onClick: () => onDeactivate(supplier),
           hoverClass: "hover:bg-amber-soft hover:text-amber",
+          isDisabled: isUpdatingStatus,
         }
       : {
           title: `Reactivate ${supplier.name}`,
           icon: Power,
           onClick: () => onReactivate(supplier),
           hoverClass: "hover:bg-green-soft hover:text-green",
+          isDisabled: isUpdatingStatus,
         },
     {
       title: `Edit ${supplier.name}`,
@@ -64,16 +69,17 @@ export const SupplierRowActions = ({
 
   return (
     <div className="flex items-center justify-end gap-1">
-      {actions.map(({ title, icon: Icon, onClick, hoverClass }) => (
+      {actions.map(({ title, icon: Icon, onClick, hoverClass, isDisabled }) => (
         <button
           key={title}
           type="button"
           title={title}
+          disabled={isDisabled}
           onClick={(e) => {
             e.stopPropagation();
             onClick();
           }}
-          className={cn(BASE_BTN, hoverClass)}
+          className={cn(BASE_BTN, hoverClass, "disabled:pointer-events-none disabled:opacity-50")}
         >
           <Icon className="size-3.5" />
           <span className="sr-only">{title}</span>

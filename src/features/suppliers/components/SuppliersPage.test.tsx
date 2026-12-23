@@ -152,6 +152,30 @@ describe("suppliers page", () => {
     expect(toast.success).toHaveBeenCalledWith("Supplier deactivated", expect.anything());
   });
 
+  it("disables the status button while the change is saving", async () => {
+    let finishUpdate = () => {};
+    server.use(
+      http.get("*/suppliers", () => listOf([acme])),
+      http.patch(`*/suppliers/${ACME_ID}`, async () => {
+        await new Promise<void>((resolve) => {
+          finishUpdate = resolve;
+        });
+
+        return HttpResponse.json({ success: true, data: { ...acme, isActive: false } });
+      }),
+    );
+    const user = renderPageAs("MANAGER");
+    const getDeactivateButton = () => screen.getByTitle("Deactivate Acme Supplies");
+
+    await user.click(await screen.findByTitle("Deactivate Acme Supplies"));
+
+    await waitFor(() => expect(getDeactivateButton()).toBeDisabled());
+    expect(screen.getByTitle("Edit Acme Supplies")).toBeEnabled();
+
+    finishUpdate();
+    await waitFor(() => expect(getDeactivateButton()).toBeEnabled());
+  });
+
   it("explains why a supplier in use can't be deleted", async () => {
     const inUse =
       "Cannot delete: stock items still use this supplier. Move them to another supplier or deactivate this one instead.";
