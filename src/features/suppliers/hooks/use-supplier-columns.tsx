@@ -11,6 +11,7 @@ type UseSupplierColumnsOptions = {
   onDelete: (supplier: Supplier) => void;
   onDeactivate: (supplier: Supplier) => void;
   onReactivate: (supplier: Supplier) => void;
+  updatingSupplierId: string | undefined;
 };
 
 const renderOptional = (value: string | null) => (
@@ -37,6 +38,7 @@ export const useSupplierColumns = ({
   onDelete,
   onDeactivate,
   onReactivate,
+  updatingSupplierId,
 }: UseSupplierColumnsOptions): ColumnDef<Supplier>[] => [
   {
     id: "name",
@@ -103,6 +105,7 @@ export const useSupplierColumns = ({
               onDelete={onDelete}
               onDeactivate={onDeactivate}
               onReactivate={onReactivate}
+              isUpdatingStatus={row.original.id === updatingSupplierId}
             />
           ),
         },
