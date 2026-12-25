@@ -18,7 +18,8 @@ export const useTaskCommentSection = (taskId: string) => {
 
   const [pendingDelete, setPendingDelete] = useState<TaskComment | null>(null);
 
-  const canDelete = (comment: TaskComment) => comment.author.id === user?.id || isAdmin;
+  const canDelete = (comment: TaskComment) =>
+    isAdmin || (comment.author !== null && comment.author.id === user?.id);
 
   const addComment = async (body: string): Promise<boolean> => {
     try {
