@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 
 import { formatCalendarDate } from "@/shared/ui/date-picker";
-import { formatMoney, formatUserName } from "@/shared/utils";
+import { DELETED_USER_LABEL, formatMoney, formatUserName } from "@/shared/utils";
 
 import { formatMinutes } from "../utils";
 
@@ -21,7 +21,7 @@ export const TimeEntryItem = ({ entry, canDelete, onDelete }: TimeEntryItemProps
           {formatMinutes(entry.minutes)}
         </span>
         <span className="truncate text-xs text-text-3">
-          {entry.user ? formatUserName(entry.user.userName) : "Removed user"} ·{" "}
+          {entry.user ? formatUserName(entry.user.userName) : DELETED_USER_LABEL} ·{" "}
           {formatCalendarDate(entry.workedOn)}
         </span>
         {entry.cost != null && (
