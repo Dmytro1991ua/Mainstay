@@ -9,7 +9,7 @@ import type { InventoryItem, InventoryCategory, InventoryListParams } from "./ap
 export { formatEnumLabel as formatCategoryLabel } from "@/shared/utils";
 
 export const getInventoryStatus = (quantity: number, minStockLevel: number): PillStatus => {
-  if (quantity === 0) return PillStatus.OutOfStock;
+  if (quantity <= 0) return PillStatus.OutOfStock;
 
   if (quantity < minStockLevel) return PillStatus.LowStock;
 

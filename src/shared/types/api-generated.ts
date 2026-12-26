@@ -6053,7 +6053,7 @@ export interface components {
             nextDueReading: number | null;
             isActive: boolean;
             /** Format: uuid */
-            createdBy: string;
+            createdBy: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -6507,13 +6507,14 @@ export interface components {
             /** Format: uuid */
             taskId: string;
             body: string;
+            /** @description null when the author's account was deleted */
             author: {
                 /** Format: uuid */
                 id: string;
                 userName: string;
                 /** Format: email */
                 email: string;
-            };
+            } | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -6842,7 +6843,7 @@ export interface components {
             /** Format: uuid */
             assetId: string | null;
             /** Format: uuid */
-            requestedBy: string;
+            requestedBy: string | null;
             /** Format: uuid */
             reviewedBy: string | null;
             /** Format: date-time */
@@ -6850,13 +6851,14 @@ export interface components {
             rejectionReason: string | null;
             /** Format: uuid */
             taskId: string | null;
+            /** @description null when the requester's account was deleted */
             requester: {
                 /** Format: uuid */
                 id: string;
                 userName: string;
                 /** Format: email */
                 email: string;
-            };
+            } | null;
             reviewer: {
                 /** Format: uuid */
                 id: string;

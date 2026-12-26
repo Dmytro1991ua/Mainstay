@@ -2,7 +2,7 @@ import { format } from "date-fns";
 
 import { TaskPriorityBadge } from "@/features/tasks/components/TaskPriorityBadge";
 import { Pill } from "@/shared/ui/pill";
-import { formatEnumLabel } from "@/shared/utils";
+import { DELETED_USER_LABEL, formatEnumLabel } from "@/shared/utils";
 
 import { WORK_ORDER_STATUS_PILL } from "../config";
 
@@ -21,16 +21,19 @@ export const useWorkOrderRequestColumns = (): ColumnDef<WorkOrderRequest>[] => {
     },
     {
       id: "requester",
-      accessorFn: (request) => request.requester.userName,
+      accessorFn: (request) => request.requester?.userName ?? DELETED_USER_LABEL,
       header: "Requested by",
       enableSorting: false,
       size: 200,
-      cell: ({ row }) => (
-        <div>
-          <span className="text-text-2">{row.original.requester.userName}</span>
-          <div className="text-xs text-text-3">{row.original.requester.email}</div>
-        </div>
-      ),
+      cell: ({ row }) =>
+        row.original.requester ? (
+          <div>
+            <span className="text-text-2">{row.original.requester.userName}</span>
+            <div className="text-xs text-text-3">{row.original.requester.email}</div>
+          </div>
+        ) : (
+          <span className="text-text-3">{DELETED_USER_LABEL}</span>
+        ),
     },
     {
       id: "category",

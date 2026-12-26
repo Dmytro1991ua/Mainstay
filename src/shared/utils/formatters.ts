@@ -48,6 +48,8 @@ export const formatEnumLabel = (value: string): string =>
     )
     .join(" ");
 
+export const DELETED_USER_LABEL = "Deleted user";
+
 export const formatUserName = (userName: string): string =>
   userName
     .split("_")

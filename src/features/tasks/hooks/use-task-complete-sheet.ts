@@ -20,7 +20,7 @@ export type PartEntry = {
 };
 
 export const getStockLevel = (item: InventoryItem) => ({
-  isOutOfStock: item.quantity === 0,
+  isOutOfStock: item.quantity <= 0,
   isLowStock: item.quantity > 0 && item.quantity <= item.minStockLevel,
 });
 

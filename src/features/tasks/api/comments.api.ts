@@ -10,7 +10,7 @@ export type TaskComment = {
   id: string;
   taskId: string;
   body: string;
-  author: CommentAuthor;
+  author: CommentAuthor | null;
   createdAt: string;
 };
 

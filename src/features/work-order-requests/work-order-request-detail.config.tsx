@@ -5,19 +5,22 @@ import { TaskPriorityBadge } from "@/features/tasks/components/TaskPriorityBadge
 import { Alert } from "@/shared/ui/alert";
 import type { DetailField } from "@/shared/ui/detail-shell";
 import { Pill } from "@/shared/ui/pill";
-import { formatEnumLabel } from "@/shared/utils";
+import { DELETED_USER_LABEL, formatEnumLabel } from "@/shared/utils";
 
 import { WORK_ORDER_STATUS_PILL } from "./config";
 
 import type { WorkOrderRequest } from "./api/work-order-requests.api";
 import type { ReactNode } from "react";
 
-const renderUser = (user: { userName: string; email: string }) => (
-  <span className="text-text">
-    {user.userName}
-    <span className="ml-2 text-xs text-text-3">{user.email}</span>
-  </span>
-);
+const renderUser = (user: { userName: string; email: string } | null) =>
+  user ? (
+    <span className="text-text">
+      {user.userName}
+      <span className="ml-2 text-xs text-text-3">{user.email}</span>
+    </span>
+  ) : (
+    <span className="text-text-3">{DELETED_USER_LABEL}</span>
+  );
 
 export const getWorkOrderRequestDetailFields = (request: WorkOrderRequest): DetailField[] => {
   const fields: DetailField[] = [
