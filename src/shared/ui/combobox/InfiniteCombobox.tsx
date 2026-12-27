@@ -1,8 +1,9 @@
-import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { cn } from "@/shared/lib/utils";
+import { InlineLoader } from "@/shared/ui/inline-loader";
 
 import { useCombobox } from "./use-combobox";
 
@@ -162,7 +163,7 @@ export const InfiniteCombobox = ({
                 hasMore={hasNextPage ?? false}
                 loader={
                   <div className="flex justify-center py-1">
-                    <Loader2 className="size-3.5 animate-spin text-text-3" />
+                    <InlineLoader label="Loading more…" />
                   </div>
                 }
                 scrollableTarget={scrollContainerId}

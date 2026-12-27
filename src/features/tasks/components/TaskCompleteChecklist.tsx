@@ -1,6 +1,7 @@
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { InlineLoader } from "@/shared/ui/inline-loader";
 
 type TaskCompleteChecklistProps = {
   items: string[];
@@ -18,12 +19,7 @@ export const TaskCompleteChecklist = ({
   onToggle,
 }: TaskCompleteChecklistProps) => {
   if (isLoading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-text-3">
-        <Loader2 className="size-3.5 animate-spin" />
-        Loading checklist…
-      </div>
-    );
+    return <InlineLoader label="Loading checklist…" />;
   }
 
   if (items.length === 0) {
