@@ -2,7 +2,7 @@ import { BrandMark } from "./brand-logo";
 
 export const AppLoader = () => (
   <div role="status" className="flex h-dvh flex-col items-center justify-center px-6">
-    <div className="flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
+    <div className="flex flex-col items-center animate-in fade-in duration-500 motion-safe:zoom-in-95">
       <div aria-hidden className="relative">
         <div className="absolute -inset-10 rounded-full bg-accent/20 blur-2xl" />
         <div className="absolute inset-0 rounded-[20px] border-2 border-accent opacity-0 motion-safe:animate-loader-ring" />
