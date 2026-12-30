@@ -6,6 +6,7 @@ import { FormSheet, FormSheetFooter } from "@/shared/ui/sheet";
 type RaiseReorderSheetProps = {
   open: boolean;
   value: string;
+  error?: string;
   onValueChange: (value: string) => void;
   onSave: () => Promise<void>;
   onClose: () => void;
@@ -15,6 +16,7 @@ type RaiseReorderSheetProps = {
 export const RaiseReorderSheet = ({
   open,
   value,
+  error,
   onValueChange,
   onSave,
   onClose,
@@ -42,9 +44,10 @@ export const RaiseReorderSheet = ({
       onClose={onClose}
       footer={<FormSheetFooter onSave={onSave} isSaving={isSaving} saveLabel="Raise reorder" />}
     >
-      <FormField id="reorder-item" label="Inventory item">
+      <FormField id="reorder-item" label="Inventory item" error={error}>
         <InfiniteCombobox
           value={value}
+          error={!!error}
           onValueChange={onValueChange}
           options={itemOptions}
           fetchNextPage={fetchNextPage}

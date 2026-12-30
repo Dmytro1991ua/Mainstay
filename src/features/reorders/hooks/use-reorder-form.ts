@@ -8,18 +8,23 @@ import { useCreateReorder } from "./use-reorders";
 export const useReorderForm = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [inventoryItemId, setInventoryItemId] = useState("");
+  const [isItemMissing, setIsItemMissing] = useState(false);
 
   const createMutation = useCreateReorder();
 
   const openSheet = () => {
     setInventoryItemId("");
+    setIsItemMissing(false);
     setIsOpen(true);
   };
 
   const closeSheet = () => setIsOpen(false);
 
   const handleSubmit = async () => {
-    if (!inventoryItemId) return;
+    if (!inventoryItemId) {
+      setIsItemMissing(true);
+      return;
+    }
 
     try {
       await createMutation.mutateAsync({ inventoryItemId });
@@ -44,6 +49,7 @@ export const useReorderForm = () => {
     closeSheet,
     inventoryItemId,
     setInventoryItemId,
+    itemError: isItemMissing && !inventoryItemId ? "Choose an item to reorder" : undefined,
     handleSubmit,
     isSaving: createMutation.isPending,
   };
