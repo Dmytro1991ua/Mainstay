@@ -65,7 +65,13 @@ export const InfiniteCombobox = ({
     selected,
     handleOpenChange,
     handleSelect,
-  } = useCombobox({ options: allOptions, value, onValueChange });
+  } = useCombobox({ options: allOptions, value, onValueChange, hasNextPage, fetchNextPage });
+
+  const loader = (
+    <div className="flex justify-center py-1">
+      <InlineLoader label="Loading more…" />
+    </div>
+  );
 
   const renderOptionItem = (opt: ComboboxOption) => (
     <button
@@ -151,21 +157,18 @@ export const InfiniteCombobox = ({
           >
             {search ? (
               <>
-                {filtered.length === 0 && (
+                {filtered.length === 0 && !isFetchingNextPage ? (
                   <p className="py-2 text-center text-sm text-text-3">No results</p>
-                )}
+                ) : null}
                 {filtered.map((opt) => renderOptionItem(opt))}
+                {isFetchingNextPage ? loader : null}
               </>
             ) : (
               <InfiniteScroll
                 dataLength={allOptions.length}
                 next={fetchNextPage ?? (() => {})}
                 hasMore={hasNextPage ?? false}
-                loader={
-                  <div className="flex justify-center py-1">
-                    <InlineLoader label="Loading more…" />
-                  </div>
-                }
+                loader={loader}
                 scrollableTarget={scrollContainerId}
                 style={{ overflow: "visible" }}
               >
