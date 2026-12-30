@@ -46,6 +46,7 @@ export const NotificationPreferencesCard = () => {
         visibleConfig.map(({ key, label, description }, i) => (
           <SettingRow key={key} title={label} description={description} border={i > 0}>
             <Switch
+              aria-label={label}
               checked={preferences[key]}
               onCheckedChange={(checked) => update({ [key]: checked })}
             />
