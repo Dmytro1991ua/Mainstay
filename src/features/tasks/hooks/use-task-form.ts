@@ -5,6 +5,7 @@ import { useFormState } from "@/shared/hooks/use-form-state";
 import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { toast } from "@/shared/ui/toast";
+import { toUpdatedText } from "@/shared/utils/to-updated-text";
 
 import { TASK_FORM_DEFAULTS, taskFormSchema, type TaskFormValues } from "../validation";
 
@@ -81,11 +82,11 @@ export const useTaskForm = () => {
     }
   };
 
-  const saveEdit = async (values: TaskFormValues, id: string) => {
+  const saveEdit = async (values: TaskFormValues, { id, description }: Task) => {
     try {
       const update: UpdateTaskInput = {
         title: values.title,
-        description: values.description || undefined,
+        description: toUpdatedText(values.description, description),
         assignedTo: values.assignedTo || null,
         assetId: values.assetId || null,
         dueDate: values.dueDate ? new Date(values.dueDate).toISOString() : null,
@@ -106,7 +107,7 @@ export const useTaskForm = () => {
     if (!sheetMode) return;
 
     if (sheetMode.type === "add") await saveAdd(values);
-    else await saveEdit(values, sheetMode.task.id);
+    else await saveEdit(values, sheetMode.task);
   });
 
   return {

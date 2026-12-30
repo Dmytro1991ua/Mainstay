@@ -107,9 +107,9 @@ export const useRecurringTaskForm = () => {
     }
   };
 
-  const saveEdit = async (values: RecurringTaskFormValues, id: string) => {
+  const saveEdit = async (values: RecurringTaskFormValues, { id, description }: RecurringTask) => {
     try {
-      const update = toUpdateSchedulePayload(values);
+      const update = toUpdateSchedulePayload(values, description);
       await updateMutation.mutateAsync({ id, data: update });
       toast.success("Schedule updated", { description: `"${values.title}" was saved.` });
       closeSheet();
@@ -123,7 +123,7 @@ export const useRecurringTaskForm = () => {
   const handleSave = form.handleSubmit(async (values) => {
     if (!sheetMode) return;
     if (sheetMode.type === "add") await saveAdd(values);
-    else await saveEdit(values, sheetMode.schedule.id);
+    else await saveEdit(values, sheetMode.schedule);
   });
 
   return {
