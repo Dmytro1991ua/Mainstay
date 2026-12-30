@@ -27,7 +27,7 @@ export const RECURRING_TASK_FORM_DEFAULTS = {
 
 export const recurringTaskFormSchema = z
   .object({
-    title: z.string().min(1, "Title is required"),
+    title: z.string().trim().min(1, "Title is required"),
     description: z.string().optional(),
     assignedTo: z.string().optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
