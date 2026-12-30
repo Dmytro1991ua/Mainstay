@@ -5,6 +5,8 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 
+import { getApiErrorStatus } from "@/shared/lib/api-error";
+
 export type PaginatedResponse<TItem = unknown> = {
   data: TItem[];
   meta: { page: number; pages: number; total: number; limit: number };
@@ -46,11 +48,19 @@ export const useMutation = <TData, TVariables>(
 ) => {
   const queryClient = useQueryClient();
 
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: [queryKey] });
+    options?.alsoInvalidate?.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+  };
+
   return useRQMutation({
     mutationFn,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [queryKey] });
-      options?.alsoInvalidate?.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+    onSuccess: invalidate,
+    onError: (error) => {
+      const status = getApiErrorStatus(error);
+
+      // Refused because the record moved on or is gone, so what is on screen is out of date.
+      if (status === 404 || status === 409) invalidate();
     },
   });
 };

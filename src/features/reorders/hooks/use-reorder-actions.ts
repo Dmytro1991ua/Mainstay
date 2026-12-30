@@ -10,7 +10,7 @@ import type { ReorderActionType } from "../types";
 
 export type PendingReorderAction = { type: ReorderActionType; reorder: Reorder };
 
-const STALE_MESSAGE = "This reorder's status changed. Refresh to see the latest.";
+const STALE_MESSAGE = "This reorder's status changed. The list now shows the latest.";
 
 const SUCCESS_MESSAGE: Record<ReorderActionType, string> = {
   order: "Marked as ordered",
@@ -53,6 +53,7 @@ export const useReorderActions = () => {
 
       if (status === 409 || status === 404) {
         toast.error("Action unavailable", { description: STALE_MESSAGE });
+        closeAction();
       } else {
         toast.error("Action failed", { description: getApiErrorMessage(err) });
       }
