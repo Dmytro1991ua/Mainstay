@@ -28,7 +28,13 @@ export const NotificationRow = ({ notification, onMarkRead, onDelete }: Props) =
       tabIndex={isInteractive ? 0 : undefined}
       onClick={isInteractive ? handleClick : undefined}
       onKeyDown={
-        isInteractive ? (e) => (e.key === "Enter" || e.key === " ") && handleClick() : undefined
+        isInteractive
+          ? (e) => {
+              // Enter on the delete button must not also open the notification.
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") handleClick();
+            }
+          : undefined
       }
       className={cn(
         "group flex items-start gap-3 border-b border-border border-l-2 border-l-transparent px-4 py-3.5 last:border-b-0 transition-colors",
@@ -64,7 +70,7 @@ export const NotificationRow = ({ notification, onMarkRead, onDelete }: Props) =
         <button
           type="button"
           onClick={handleDelete}
-          className="invisible flex size-6 pointer-coarse:size-9 items-center justify-center rounded-md text-text-3 transition-colors group-hover:visible pointer-coarse:visible hover:bg-red-soft hover:text-red"
+          className="opacity-0 flex size-6 pointer-coarse:size-9 items-center justify-center rounded-md text-text-3 transition-colors group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 hover:bg-red-soft hover:text-red"
         >
           <Trash2 className="size-3.5" />
           <span className="sr-only">Delete notification</span>
