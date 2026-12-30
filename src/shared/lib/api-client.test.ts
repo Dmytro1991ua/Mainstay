@@ -113,3 +113,28 @@ describe("deactivated account", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 });
+
+describe("expired session", () => {
+  // The first request is refused; what the refresh answers is up to each test.
+  const refuseThenRefresh = (refreshStatus: number) => (config: InternalAxiosRequestConfig) =>
+    rejectWith(config.url === "/auth/refresh" ? refreshStatus : 401, "Refused")(config);
+
+  it("goes to the login page, keeping the address to come back to", async () => {
+    vi.stubGlobal("location", { pathname: "/tasks", search: "?search=pump", assign });
+    axiosInstance.defaults.adapter = refuseThenRefresh(401);
+
+    await expect(axiosInstance.get("/tasks")).rejects.toBeDefined();
+
+    expect(useAuthStore.getState().status).toBe("unauthenticated");
+    expect(assign).toHaveBeenCalledWith("/login?redirect=%2Ftasks%3Fsearch%3Dpump");
+  });
+
+  it("keeps the session when the refresh is only rate limited", async () => {
+    axiosInstance.defaults.adapter = refuseThenRefresh(429);
+
+    await expect(axiosInstance.get("/tasks")).rejects.toBeDefined();
+
+    expect(useAuthStore.getState().status).toBe("authenticated");
+    expect(assign).not.toHaveBeenCalled();
+  });
+});

@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios";
 
-import { isAccountDeactivatedError } from "@/shared/lib/api-error";
+import { getApiErrorStatus, isAccountDeactivatedError } from "@/shared/lib/api-error";
 import { queryClient } from "@/shared/lib/query-client";
 import { useAuthStore } from "@/shared/stores/auth-store";
 
@@ -43,10 +43,10 @@ async function refreshAccessToken(): Promise<string> {
   return refreshPromise;
 }
 
-// A deactivated user is rejected on every request, so many can fail together; sign out once.
+// A refused session fails every request, so many can fail together; sign out once.
 let isSigningOut = false;
 
-const signOutDeactivatedUser = () => {
+const signOut = (loginQuery: string) => {
   if (isSigningOut) return;
 
   useAuthStore.getState().clearSession();
@@ -58,7 +58,7 @@ const signOutDeactivatedUser = () => {
 
   isSigningOut = true;
   // A full navigation drops everything held in memory, and lets the login page say why.
-  window.location.assign("/login?reason=deactivated");
+  window.location.assign(`/login?${loginQuery}`);
 };
 
 axiosInstance.interceptors.response.use(undefined, async (error: AxiosError) => {
@@ -69,7 +69,7 @@ axiosInstance.interceptors.response.use(undefined, async (error: AxiosError) => 
   // The login form shows this message itself; anything else, refresh included, signs out.
   const isLogin = config?.url === "/auth/login";
 
-  if (!isLogin && isAccountDeactivatedError(error)) signOutDeactivatedUser();
+  if (!isLogin && isAccountDeactivatedError(error)) signOut("reason=deactivated");
   else if (!isLogin && error.response?.status === 403)
     window.dispatchEvent(new Event(ROLE_DENIED_EVENT));
 
@@ -89,8 +89,15 @@ axiosInstance.interceptors.response.use(undefined, async (error: AxiosError) => 
 
     return axiosInstance.request(config);
   } catch (refreshError) {
-    useAuthStore.getState().clearSession();
-    queryClient.clear();
+    // Only a refused refresh ends the session. A network blip or a rate limit leaves it for a retry.
+    const isExpired =
+      useAuthStore.getState().status === "authenticated" && getApiErrorStatus(refreshError) === 401;
+
+    if (isExpired) {
+      const { pathname, search } = window.location;
+
+      signOut(`redirect=${encodeURIComponent(pathname + search)}`);
+    }
 
     throw refreshError;
   }
