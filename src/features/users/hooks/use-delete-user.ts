@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { deleteUser } from "../api/users-api";
@@ -18,7 +19,8 @@ export const useDeleteUser = () => {
       queryClient.invalidateQueries({ queryKey: USERS_KEY });
       toast.success("User deleted");
     },
-    onError: () => toast.error("Failed to delete user"),
+    onError: (error) =>
+      toast.error("Failed to delete user", { description: getApiErrorMessage(error) }),
   });
 
   const [deleteTarget, setDeleteTarget] = useState<UserTableRow | null>(null);

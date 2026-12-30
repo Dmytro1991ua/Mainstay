@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { toast } from "@/shared/ui/toast";
 
@@ -41,7 +42,8 @@ export const useUserDetail = (userId: string) => {
       queryClient.invalidateQueries({ queryKey: USERS_KEY });
       toast.success("User deleted");
     },
-    onError: () => toast.error("Failed to delete user"),
+    onError: (error) =>
+      toast.error("Failed to delete user", { description: getApiErrorMessage(error) }),
   });
 
   const statusMutation = useMutation({
@@ -54,7 +56,8 @@ export const useUserDetail = (userId: string) => {
       const label = updated.status === "ACTIVE" ? "activated" : "deactivated";
       toast.success(`User ${label}`, { description: `${updated.userName} is now ${label}.` });
     },
-    onError: () => toast.error("Failed to update user status"),
+    onError: (error) =>
+      toast.error("Failed to update user status", { description: getApiErrorMessage(error) }),
   });
 
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);

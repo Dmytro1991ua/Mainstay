@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { updateUserStatus } from "../api/users-api";
@@ -25,7 +26,8 @@ export const useUserStatus = () => {
 
       toast.success(`User ${label}`, { description: `${user.userName} is now ${label}.` });
     },
-    onError: () => toast.error("Failed to update user status"),
+    onError: (error) =>
+      toast.error("Failed to update user status", { description: getApiErrorMessage(error) }),
   });
 
   const [deactivateTarget, setDeactivateTarget] = useState<UserTableRow | null>(null);

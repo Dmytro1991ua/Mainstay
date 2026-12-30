@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { useDeleteInventory } from "./use-inventory";
@@ -27,8 +28,8 @@ export const useInventoryDelete = () => {
         });
         closeDelete();
       },
-      onError: () => {
-        toast.error("Failed to delete item");
+      onError: (error) => {
+        toast.error("Failed to delete item", { description: getApiErrorMessage(error) });
         closeDelete();
       },
     });

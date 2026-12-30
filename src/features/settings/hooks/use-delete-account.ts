@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { toast } from "@/shared/ui/toast";
 
@@ -18,6 +19,9 @@ export const useDeleteAccount = () => {
       });
       clearSession();
       navigate({ to: "/login" });
+    },
+    onError: (error) => {
+      toast.error("Failed to delete account", { description: getApiErrorMessage(error) });
     },
   });
 };
