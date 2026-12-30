@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { getApiErrorMessage } from "@/shared/lib/api-error";
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import { PILL_CONFIG } from "@/shared/ui/pill";
 import { toast } from "@/shared/ui/toast";
 
@@ -14,7 +14,7 @@ import type { Task, TaskStatus } from "../api/tasks.api";
 export const useInlineStatus = (task: Task, onRequestStart?: () => void) => {
   const { mutateAsync, isPending } = useUpdateTask();
 
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
 
   const [optimistic, setOptimistic] = useState<TaskStatus | null>(null);
   const [syncedStatus, setSyncedStatus] = useState<TaskStatus>(task.status);

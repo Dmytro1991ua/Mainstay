@@ -1,5 +1,5 @@
 import { cn } from "@/shared/lib/utils";
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import { Alert } from "@/shared/ui/alert";
 import type { OnSetTableState, TableUrlState } from "@/shared/ui/data-table";
 import { PageShell } from "@/shared/ui/page-shell";
@@ -15,7 +15,7 @@ type TasksPageProps = {
 };
 
 export const TasksPage = ({ tableState, onSetTableState }: TasksPageProps) => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
   const isTech =
     roles.includes("TECHNICIAN") && !roles.some((r) => r === "ADMIN" || r === "MANAGER");
 

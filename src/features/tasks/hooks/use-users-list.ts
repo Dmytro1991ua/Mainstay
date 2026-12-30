@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 import type { PaginatedResponse } from "@/shared/hooks/use-crud";
 import { axiosInstance } from "@/shared/lib/api-client";
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import type { components } from "@/shared/types/api-generated";
 
 type User = components["schemas"]["User"];
@@ -36,7 +36,7 @@ export const useUsersList = ({
   availableOnly = false,
   activeOnly = false,
 }: UsersListFilters = {}) => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
 
   const canFetch = roles.includes("ADMIN") || roles.includes("MANAGER");
 

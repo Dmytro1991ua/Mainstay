@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 
 import { getInventoryItem } from "../api/inventory.api";
 
@@ -12,7 +12,7 @@ import { useInventoryRestock } from "./use-inventory-restock";
 
 export const useInventoryDetail = (itemId: string) => {
   const navigate = useNavigate();
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
   const canManage = roles.some((r) => r === "ADMIN" || r === "MANAGER");
   const canDelete = roles.some((r) => r === "ADMIN" || r === "MANAGER");
 

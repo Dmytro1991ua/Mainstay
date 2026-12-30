@@ -1,7 +1,7 @@
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 
 export const useAssetPermissions = () => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
 
   return {
     canManage: roles.some((r) => r === "ADMIN" || r === "MANAGER"),
