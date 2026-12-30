@@ -14,7 +14,7 @@ export const useInventoryDetail = (itemId: string) => {
   const navigate = useNavigate();
   const roles = useAuthStore(selectUserRoles);
   const canManage = roles.some((r) => r === "ADMIN" || r === "MANAGER");
-  const canDelete = roles.some((r) => r === "ADMIN" || r === "MANAGER");
+  const canDelete = roles.includes("ADMIN");
 
   const {
     data: item,
