@@ -16,6 +16,8 @@ export type DisplayStatus = "ACTIVE" | "INACTIVE" | "PENDING";
 export type UserAvailability = "AVAILABLE" | "RESERVED" | "BUSY";
 
 export const USERS_REFETCH_INTERVAL = 30_000;
+// The server refuses a longer search; no name or email is longer.
+export const USER_SEARCH_MAX_LENGTH = 254;
 
 export type UserTableRow = {
   id: string;

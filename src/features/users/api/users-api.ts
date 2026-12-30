@@ -12,6 +12,8 @@ export type UsersListParams = {
   sortBy?: "createdAt" | "userName" | "email";
   sortOrder?: "asc" | "desc";
   available?: boolean;
+  status?: "ACTIVE" | "INACTIVE";
+  search?: string;
 };
 
 export const getUser = async (id: string): Promise<User> => {

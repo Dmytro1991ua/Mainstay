@@ -1,10 +1,11 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
+import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import type { TableUrlState } from "@/shared/ui/data-table";
 
 import { getPendingInvites, getUsers } from "../api/users-api";
-import { USERS_REFETCH_INTERVAL } from "../config";
+import { USER_SEARCH_MAX_LENGTH, USERS_REFETCH_INTERVAL } from "../config";
 
 import type { PendingInvite, User, UserRole } from "../api/users-api";
 import type { DisplayStatus, UserAvailability, UserTableRow } from "../config";
@@ -33,8 +34,16 @@ export const useUsersData = (tableState: TableUrlState) => {
   const statusFilter = tableState.filters?.["status"]?.[0] as DisplayStatus | undefined;
   const availableFilter = tableState.filters?.["available"]?.[0] === "true" ? true : undefined;
 
+  // "Pending" lists invites, which are not users, so the server is only asked about the other two.
+  const serverStatus = statusFilter === "PENDING" ? undefined : statusFilter;
+  const debouncedSearch = useDebounce(tableState.search, 300);
+  const search = debouncedSearch?.trim().toLowerCase().slice(0, USER_SEARCH_MAX_LENGTH) ?? "";
+
   const usersQuery = useInfiniteQuery({
-    queryKey: [USERS_KEY, { role: roleFilter, available: availableFilter }],
+    queryKey: [
+      USERS_KEY,
+      { role: roleFilter, available: availableFilter, status: serverStatus, search },
+    ],
     queryFn: ({ pageParam }) =>
       getUsers({
         limit: 25,
@@ -42,6 +51,8 @@ export const useUsersData = (tableState: TableUrlState) => {
         sortOrder: "asc",
         role: roleFilter,
         available: availableFilter,
+        status: serverStatus,
+        search: search || undefined,
         page: pageParam,
       }),
     initialPageParam: 1,
@@ -83,8 +94,7 @@ export const useUsersData = (tableState: TableUrlState) => {
 
   const allRows: UserTableRow[] = [...userRows, ...inviteRows];
 
-  const search = tableState.search?.toLowerCase() ?? "";
-
+  // The server has already searched the users; invites all arrive at once and are searched here.
   const rows = allRows.filter((row) => {
     if (statusFilter && row.displayStatus !== statusFilter) return false;
 
