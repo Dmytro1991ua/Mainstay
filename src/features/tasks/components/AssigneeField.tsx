@@ -22,6 +22,7 @@ type AssigneeFieldProps = {
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
   canManage: boolean;
 };
 
@@ -34,6 +35,7 @@ export const AssigneeField = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isFetchNextPageError,
   canManage,
 }: AssigneeFieldProps) => {
   const editTask = getEditState(sheetMode)?.task;
@@ -62,6 +64,7 @@ export const AssigneeField = ({
         fetchNextPage={fetchNextPage}
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
+        isFetchNextPageError={isFetchNextPageError}
         placeholder="Select assignee"
         disabled={!canManage}
         renderOption={(opt) => (

@@ -3,9 +3,11 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 import { InlineLoader } from "@/shared/ui/inline-loader";
 
 import { useCombobox } from "./use-combobox";
+import { useHasFailedPage } from "./use-has-failed-page";
 
 import type * as React from "react";
 
@@ -28,6 +30,8 @@ type InfiniteComboboxProps = {
   fetchNextPage?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  /** Required, so no picker can leave a failed page looking like "no results". */
+  isFetchNextPageError: boolean;
   placeholder?: string;
   searchPlaceholder?: string;
   disabled?: boolean;
@@ -44,6 +48,7 @@ export const InfiniteCombobox = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isFetchNextPageError,
   placeholder = "Select an option",
   searchPlaceholder = "Search...",
   disabled,
@@ -72,6 +77,13 @@ export const InfiniteCombobox = ({
       <InlineLoader label="Loading more…" />
     </div>
   );
+
+  const hasFailedPage = useHasFailedPage({
+    isFetchNextPageError,
+    isFetchingNextPage: isFetchingNextPage ?? false,
+    hasNextPage: hasNextPage ?? false,
+    loadedCount: options.length,
+  });
 
   const renderOptionItem = (opt: ComboboxOption) => (
     <button
@@ -157,7 +169,7 @@ export const InfiniteCombobox = ({
           >
             {search ? (
               <>
-                {filtered.length === 0 && !isFetchingNextPage ? (
+                {filtered.length === 0 && !isFetchingNextPage && !hasFailedPage ? (
                   <p className="py-2 text-center text-sm text-text-3">No results</p>
                 ) : null}
                 {filtered.map((opt) => renderOptionItem(opt))}
@@ -168,16 +180,24 @@ export const InfiniteCombobox = ({
                 dataLength={allOptions.length}
                 next={fetchNextPage ?? (() => {})}
                 hasMore={hasNextPage ?? false}
-                loader={loader}
+                loader={hasFailedPage ? null : loader}
                 scrollableTarget={scrollContainerId}
                 style={{ overflow: "visible" }}
               >
-                {allOptions.length === 0 && !isFetchingNextPage && (
+                {allOptions.length === 0 && !isFetchingNextPage && !hasFailedPage && (
                   <p className="py-2 text-center text-sm text-text-3">No results</p>
                 )}
                 {allOptions.map((opt) => renderOptionItem(opt))}
               </InfiniteScroll>
             )}
+            {hasFailedPage ? (
+              <div className="flex items-center justify-center gap-2 py-1 text-sm text-text-3">
+                <span>Couldn&apos;t load more.</span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => fetchNextPage?.()}>
+                  Retry
+                </Button>
+              </div>
+            ) : null}
           </div>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>

@@ -47,6 +47,7 @@ export const RecurringTaskFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useUsersList({
     activeOnly: true,
   });
@@ -144,6 +145,7 @@ export const RecurringTaskFormSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage ?? false}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
               />
             </FormField>
           )}

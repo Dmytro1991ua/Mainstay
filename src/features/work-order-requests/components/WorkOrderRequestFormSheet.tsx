@@ -38,6 +38,7 @@ export const WorkOrderRequestFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useAssetsQuery({ limit: 20, sortBy: "name", sortOrder: "asc" });
 
   const assetOptions =
@@ -112,6 +113,7 @@ export const WorkOrderRequestFormSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
                 placeholder="Link an asset (optional)"
                 clearable
                 renderOption={(opt) => (

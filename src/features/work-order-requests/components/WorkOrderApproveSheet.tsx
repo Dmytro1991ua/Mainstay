@@ -27,9 +27,10 @@ export const WorkOrderApproveSheet = ({
 }: WorkOrderApproveSheetProps) => {
   const { control, clearErrors } = form;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useUsersList({
-    activeOnly: true,
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useUsersList({
+      activeOnly: true,
+    });
 
   const assigneeOptions =
     data?.pages.flatMap((p) => p.data).map((u) => ({ value: u.id, label: u.userName })) ?? [];
@@ -59,6 +60,7 @@ export const WorkOrderApproveSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
                 placeholder="Leave unassigned"
                 clearable
               />

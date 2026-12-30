@@ -52,10 +52,8 @@ export const ScheduleTriggerFields = ({ form, isAdd, schedule }: ScheduleTrigger
   const meterId = useWatch({ control, name: "meterId" });
   const isMeter = triggerType === "METER";
 
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useMetersQuery(
-    { limit: 50, sortBy: "name", sortOrder: "asc" },
-    { enabled: isMeter },
-  );
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useMetersQuery({ limit: 50, sortBy: "name", sortOrder: "asc" }, { enabled: isMeter });
 
   const meters = flattenPages(data);
   const meterOptions = meters.map((meter) => ({
@@ -103,6 +101,7 @@ export const ScheduleTriggerFields = ({ form, isAdd, schedule }: ScheduleTrigger
                   fetchNextPage={fetchNextPage}
                   hasNextPage={hasNextPage ?? false}
                   isFetchingNextPage={isFetchingNextPage}
+                  isFetchNextPageError={isFetchNextPageError}
                 />
               </FormField>
             )}
