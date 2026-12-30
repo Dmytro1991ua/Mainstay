@@ -90,9 +90,10 @@ export const INVITE_ACTIONS: ActionConfig[] = [
   {
     key: "resend",
     icon: RefreshCw,
-    title: (row) => (row.isExpired ? "Resend invite" : "Resend invite email"),
+    title: "Resend invite",
     srLabel: (row) => `Resend invite to ${row.email}`,
     hoverClass: "hover:bg-panel-2 hover:text-accent",
+    show: (row) => row.isExpired === true,
   },
   {
     key: "cancelInvite",
@@ -132,7 +133,7 @@ export const USER_ACTIONS: ActionConfig[] = [
 
 export const getUserDetailFields = (user: User): DetailField[] => [
   { label: "Status", value: <UserStatusBadge status={user.status} /> },
-  ...(user.roles.includes("TECHNICIAN")
+  ...(user.roles.includes("TECHNICIAN") && user.status === "ACTIVE"
     ? [{ label: "Availability", value: <UserAvailabilityBadge availability={user.availability} /> }]
     : []),
   {

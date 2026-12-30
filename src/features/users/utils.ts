@@ -17,4 +17,4 @@ export const getUserStatusLabel = (row: UserTableRow): string =>
   isExpiredInvite(row) ? EXPIRED_INVITE_LABEL : STATUS_BADGE_CONFIG[row.displayStatus].label;
 
 export const hasAvailability = (row: UserTableRow): boolean =>
-  row.source === "user" && row.role === "TECHNICIAN";
+  row.source === "user" && row.role === "TECHNICIAN" && row.displayStatus === "ACTIVE";

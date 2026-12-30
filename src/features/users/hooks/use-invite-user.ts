@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useState } from "react";
 
 import { useFormState } from "@/shared/hooks/use-form-state";
@@ -47,13 +46,7 @@ export const useInviteUser = () => {
 
       closeSheet();
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 409) {
-        toast.error("Invite already pending", {
-          description: "A pending invite already exists for this email address.",
-        });
-      } else {
-        toast.error("Failed to send invite", { description: getApiErrorMessage(error) });
-      }
+      toast.error("Failed to send invite", { description: getApiErrorMessage(error) });
     }
   });
 
