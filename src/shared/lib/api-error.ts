@@ -1,6 +1,10 @@
 import { isAxiosError } from "axios";
 
-type ApiErrorPropertyShape = { code: string; message: string; fields?: Record<string, string[]> };
+type ApiErrorPropertyShape = {
+  code: string;
+  message: string;
+  fieldErrors?: Record<string, string[]>;
+};
 type ApiErrorBody = {
   success: false;
   error: ApiErrorPropertyShape;
@@ -8,9 +12,25 @@ type ApiErrorBody = {
 
 const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
+// "reorderQuantity" -> "Reorder quantity"
+const toFieldLabel = (field: string): string => {
+  const words = field.replace(/([A-Z])/g, " $1").toLowerCase();
+
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+// A validation failure only says "Validation failed"; the reason is per field.
+const describeFieldErrors = (fieldErrors: Record<string, string[]>): string =>
+  Object.entries(fieldErrors)
+    .map(([field, messages]) => `${toFieldLabel(field)}: ${messages.join(", ")}`)
+    .join(". ");
+
 export const getApiErrorMessage = (error: unknown, fallback = DEFAULT_ERROR_MESSAGE): string => {
   if (isAxiosError<ApiErrorBody>(error)) {
-    return error.response?.data?.error?.message ?? fallback;
+    const body = error.response?.data?.error;
+    const fieldDetails = describeFieldErrors(body?.fieldErrors ?? {});
+
+    return fieldDetails || (body?.message ?? fallback);
   }
 
   return fallback;
