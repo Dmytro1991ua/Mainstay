@@ -3,6 +3,7 @@ import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import type { InventoryItem } from "@/features/inventory/api/inventory.api";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { parsePositiveInteger } from "@/shared/utils/parse-positive-integer";
 
 import type { PartEntry } from "../hooks/use-task-complete-sheet";
 
@@ -10,9 +11,9 @@ type TaskCompletePartsProps = {
   parts: PartEntry[];
   selectableItems: InventoryItem[];
   pickerItemId: string;
-  pickerQty: number;
+  pickerQty: string;
   onPickerItemChange: (id: string) => void;
-  onPickerQtyChange: (qty: number) => void;
+  onPickerQtyChange: (qty: string) => void;
   onAddPart: () => void;
   onRemovePart: (idx: number) => void;
 };
@@ -52,10 +53,12 @@ export const TaskCompleteParts = ({
         type="number"
         min={1}
         value={pickerQty}
-        onChange={(e) => onPickerQtyChange(Math.max(1, Number(e.target.value)))}
+        onChange={(e) => onPickerQtyChange(e.target.value)}
+        aria-label="Quantity"
+        aria-invalid={parsePositiveInteger(pickerQty) === null}
         className={cn(
           "w-16 shrink-0 rounded-lg border border-border bg-panel px-2.5 py-2 text-sm shadow-sm outline-none",
-          "focus:border-accent focus:ring-2 focus:ring-accent/50",
+          "focus:border-accent focus:ring-2 focus:ring-accent/50 aria-invalid:border-red",
         )}
         placeholder="Qty"
       />
@@ -64,7 +67,7 @@ export const TaskCompleteParts = ({
         variant="outline"
         size="sm"
         onClick={onAddPart}
-        disabled={!pickerItemId}
+        disabled={!pickerItemId || parsePositiveInteger(pickerQty) === null}
         className="h-auto shrink-0 py-2"
       >
         <Plus className="size-3.5" />

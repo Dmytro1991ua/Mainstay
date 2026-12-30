@@ -11,13 +11,14 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
+import { parsePositiveInteger } from "@/shared/utils/parse-positive-integer";
 
 import type { InventoryItem } from "../api/inventory.api";
 
 type RestockDialogProps = {
   target: InventoryItem | null;
-  quantityToAdd: number;
-  onQuantityChange: (value: number) => void;
+  quantityToAdd: string;
+  onQuantityChange: (value: string) => void;
   onConfirm: () => Promise<void>;
   onClose: () => void;
   isRestocking: boolean;
@@ -48,7 +49,9 @@ export const RestockDialog = ({
           type="number"
           min={1}
           value={quantityToAdd}
-          onChange={(e) => onQuantityChange(Math.max(1, Number(e.target.value)))}
+          onChange={(e) => onQuantityChange(e.target.value)}
+          aria-label="Quantity to add"
+          aria-invalid={parsePositiveInteger(quantityToAdd) === null}
           className="mt-1 w-32 text-center"
           disabled={isRestocking}
         />
@@ -59,7 +62,10 @@ export const RestockDialog = ({
             Cancel
           </Button>
         </DialogClose>
-        <Button onClick={onConfirm} disabled={isRestocking || quantityToAdd < 1}>
+        <Button
+          onClick={onConfirm}
+          disabled={isRestocking || parsePositiveInteger(quantityToAdd) === null}
+        >
           {isRestocking ? "Restocking…" : "Restock"}
         </Button>
       </DialogFooter>

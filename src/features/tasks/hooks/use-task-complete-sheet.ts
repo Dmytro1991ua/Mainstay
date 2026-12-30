@@ -5,6 +5,7 @@ import { fetchInventory } from "@/features/inventory/api/inventory.api";
 import type { InventoryItem } from "@/features/inventory/api/inventory.api";
 import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
+import { parsePositiveInteger } from "@/shared/utils/parse-positive-integer";
 
 import { useChecklistTemplate } from "./use-checklist-template";
 import { usePhotoUpload } from "./use-photo-upload";
@@ -28,7 +29,7 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [parts, setParts] = useState<PartEntry[]>([]);
   const [pickerItemId, setPickerItemId] = useState("");
-  const [pickerQty, setPickerQty] = useState(1);
+  const [pickerQty, setPickerQty] = useState("1");
 
   const { data: template, isLoading: isTemplateLoading } = useChecklistTemplate(
     task.category as TaskCategory | null,
@@ -81,16 +82,18 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
   const handleAddPart = () => {
     const selected = inventoryItems.find((i) => i.id === pickerItemId);
 
-    if (!selected || pickerQty < 1) return;
+    const quantity = parsePositiveInteger(pickerQty);
+
+    if (!selected || quantity === null) return;
 
     const { isLowStock } = getStockLevel(selected);
 
     setParts((prev) => [
       ...prev,
-      { inventoryItemId: selected.id, name: selected.name, quantityUsed: pickerQty, isLowStock },
+      { inventoryItemId: selected.id, name: selected.name, quantityUsed: quantity, isLowStock },
     ]);
     setPickerItemId("");
-    setPickerQty(1);
+    setPickerQty("1");
   };
 
   const removePart = (idx: number) => {
