@@ -40,7 +40,7 @@ export const DeleteAccountCard = () => {
         icon={<Trash2 className="size-5 text-red" />}
         confirmLabel={mutation.isPending ? "Deleting…" : "Delete account"}
         variant="destructive"
-        onConfirm={() => mutation.mutate()}
+        onConfirm={() => mutation.mutateAsync()}
         onClose={() => setOpen(false)}
       />
     </>

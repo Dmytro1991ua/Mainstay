@@ -38,7 +38,7 @@ export const SignOutAllDevicesCard = () => {
         icon={<MonitorX className="size-5 text-red" />}
         confirmLabel={mutation.isPending ? "Signing out…" : "Sign out everywhere"}
         variant="destructive"
-        onConfirm={() => mutation.mutate()}
+        onConfirm={() => mutation.mutateAsync()}
         onClose={() => setOpen(false)}
       />
     </>

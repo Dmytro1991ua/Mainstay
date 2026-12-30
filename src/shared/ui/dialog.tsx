@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@/shared/lib/utils";
 
 import { Button } from "./button";
+import { usePendingConfirm } from "./use-pending-confirm";
 
 import type * as React from "react";
 
@@ -126,6 +127,7 @@ export function ConfirmDialog({
   variant = "default",
 }: ConfirmDialogProps) {
   const centered = !!icon;
+  const { isConfirming, confirm } = usePendingConfirm(onConfirm);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -151,7 +153,8 @@ export function ConfirmDialog({
           </DialogClose>
           <Button
             variant={variant === "destructive" ? "destructive" : "default"}
-            onClick={() => void Promise.resolve(onConfirm()).catch(() => {})}
+            onClick={confirm}
+            disabled={isConfirming}
           >
             {confirmLabel}
           </Button>

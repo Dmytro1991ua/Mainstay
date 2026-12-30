@@ -124,7 +124,7 @@ export const RecurringTasksTable = ({ isActiveFilter }: RecurringTasksTableProps
         icon={<AlertTriangle className="size-5 text-red" />}
         confirmLabel={isDeleting ? "Deleting…" : "Delete"}
         variant="destructive"
-        onConfirm={() => void confirmDelete()}
+        onConfirm={confirmDelete}
         onClose={() => setDeleteTarget(null)}
       />
     </>
