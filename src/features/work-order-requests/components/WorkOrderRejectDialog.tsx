@@ -16,7 +16,7 @@ import {
 type WorkOrderRejectDialogProps = {
   open: boolean;
   title: string;
-  onConfirm: (reason: string) => Promise<void>;
+  onConfirm: (reason: string) => Promise<boolean>;
   onClose: () => void;
   isRejecting: boolean;
 };

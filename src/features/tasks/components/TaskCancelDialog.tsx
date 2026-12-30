@@ -18,7 +18,7 @@ import type { Task } from "../api/tasks.api";
 
 type TaskCancelDialogProps = {
   target: Task | null;
-  onConfirm: (reason: string) => Promise<void>;
+  onConfirm: (reason: string) => Promise<boolean>;
   onClose: () => void;
   isCancelling: boolean;
 };

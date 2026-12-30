@@ -16,7 +16,7 @@ export const useTaskCancel = () => {
   const closeCancel = () => setCancelTarget(null);
 
   const handleCancel = async (cancellationReason: string) => {
-    if (!cancelTarget) return;
+    if (!cancelTarget) return false;
 
     const { title, id } = cancelTarget;
 
@@ -26,8 +26,12 @@ export const useTaskCancel = () => {
       toast.success("Task cancelled", { description: `"${title}" has been cancelled.` });
 
       closeCancel();
+
+      return true;
     } catch (error) {
       toast.error("Failed to cancel task", { description: getApiErrorMessage(error) });
+
+      return false;
     }
   };
 

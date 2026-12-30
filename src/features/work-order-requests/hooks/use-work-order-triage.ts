@@ -65,6 +65,8 @@ export const useWorkOrderTriage = (requestId: string) => {
       toast.success("Request rejected");
 
       closeReject();
+
+      return true;
     } catch (err) {
       if (getApiErrorStatus(err) === 409) {
         toast.error("Couldn't reject", { description: STALE_STATUS_MESSAGE });
@@ -73,6 +75,8 @@ export const useWorkOrderTriage = (requestId: string) => {
       } else {
         toast.error("Failed to reject request", { description: getApiErrorMessage(err) });
       }
+
+      return false;
     }
   };
 

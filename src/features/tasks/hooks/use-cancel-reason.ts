@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 export const useCancelReason = (
-  onConfirm: (reason: string) => Promise<void>,
+  onConfirm: (reason: string) => Promise<boolean>,
   onClose: () => void,
 ) => {
   const [reason, setReason] = useState("");
@@ -16,9 +16,7 @@ export const useCancelReason = (
   const handleConfirm = async () => {
     if (!reason.trim()) return;
 
-    await onConfirm(reason.trim());
-
-    setReason("");
+    if (await onConfirm(reason.trim())) setReason("");
   };
 
   return { reason, setReason, isValid, handleClose, handleConfirm };
