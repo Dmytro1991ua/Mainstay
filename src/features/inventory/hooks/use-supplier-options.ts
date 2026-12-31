@@ -1,8 +1,6 @@
 import { useSuppliersQuery } from "@/features/suppliers";
-import { toComboboxOption } from "@/shared/ui/combobox";
+import { PICKER_PAGE_SIZE, toComboboxOption } from "@/shared/ui/combobox";
 import { getEditState } from "@/shared/utils";
-
-import { SUPPLIER_OPTIONS_PAGE_SIZE } from "../config";
 
 import type { SheetMode } from "../types";
 
@@ -10,7 +8,7 @@ export const useSupplierOptions = (sheetMode: SheetMode | null) => {
   // Only active suppliers can be picked; the server refuses an inactive one.
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
     useSuppliersQuery(
-      { isActive: true, limit: SUPPLIER_OPTIONS_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
+      { isActive: true, limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
       { enabled: sheetMode !== null },
     );
 

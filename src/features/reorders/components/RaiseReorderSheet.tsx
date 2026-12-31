@@ -1,5 +1,5 @@
 import { useInventoryQuery } from "@/features/inventory/hooks/use-inventory";
-import { InfiniteCombobox } from "@/shared/ui/combobox";
+import { InfiniteCombobox, PICKER_PAGE_SIZE } from "@/shared/ui/combobox";
 import { FormField } from "@/shared/ui/form-field";
 import { FormSheet, FormSheetFooter } from "@/shared/ui/sheet";
 
@@ -24,7 +24,7 @@ export const RaiseReorderSheet = ({
 }: RaiseReorderSheetProps) => {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
     useInventoryQuery({
-      limit: 20,
+      limit: PICKER_PAGE_SIZE,
       sortBy: "name",
       sortOrder: "asc",
     });

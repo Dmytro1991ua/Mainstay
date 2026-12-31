@@ -45,8 +45,6 @@ export const INVENTORY_FORM_FIELDS: InventoryFieldConfig[] = [
   },
 ];
 
-export const SUPPLIER_OPTIONS_PAGE_SIZE = 20;
-
 export const ROW_HIGHLIGHT: Partial<Record<PillStatus, string>> = {
   [PillStatus.InStock]: "bg-row-green",
   [PillStatus.LowStock]: "bg-row-amber",

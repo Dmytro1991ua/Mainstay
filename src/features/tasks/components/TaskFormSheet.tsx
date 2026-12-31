@@ -3,7 +3,7 @@ import { Controller } from "react-hook-form";
 import { useAssetsQuery } from "@/features/assets";
 import { cn } from "@/shared/lib/utils";
 import { useAuthStore } from "@/shared/stores/auth-store";
-import { toComboboxOption } from "@/shared/ui/combobox";
+import { PICKER_PAGE_SIZE, toComboboxOption } from "@/shared/ui/combobox";
 import { ControlledDatePicker } from "@/shared/ui/date-picker";
 import { FormField } from "@/shared/ui/form-field";
 import { Select } from "@/shared/ui/select";
@@ -70,7 +70,10 @@ export const TaskFormSheet = ({
     hasNextPage: hasAssetsNextPage,
     isFetchingNextPage: isFetchingAssetsNextPage,
     isFetchNextPageError: isAssetsNextPageError,
-  } = useAssetsQuery({ limit: 20, sortBy: "name", sortOrder: "asc" }, { enabled: canManage });
+  } = useAssetsQuery(
+    { limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
+    { enabled: canManage },
+  );
 
   const assetOptions =
     assetsData?.pages

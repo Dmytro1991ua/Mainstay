@@ -2,7 +2,7 @@ import { Controller, useFormState, useWatch } from "react-hook-form";
 
 import { useMetersQuery } from "@/features/meters/hooks/use-meters";
 import { flattenPages } from "@/shared/hooks/use-crud";
-import { InfiniteCombobox } from "@/shared/ui/combobox";
+import { InfiniteCombobox, PICKER_PAGE_SIZE } from "@/shared/ui/combobox";
 import { ControlledDatePicker } from "@/shared/ui/date-picker";
 import { FormField } from "@/shared/ui/form-field";
 import { Input } from "@/shared/ui/input";
@@ -53,7 +53,10 @@ export const ScheduleTriggerFields = ({ form, isAdd, schedule }: ScheduleTrigger
   const isMeter = triggerType === "METER";
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } =
-    useMetersQuery({ limit: 50, sortBy: "name", sortOrder: "asc" }, { enabled: isMeter });
+    useMetersQuery(
+      { limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
+      { enabled: isMeter },
+    );
 
   const meters = flattenPages(data);
   const meterOptions = meters.map((meter) => ({

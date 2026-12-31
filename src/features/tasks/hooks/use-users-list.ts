@@ -4,10 +4,10 @@ import type { PaginatedResponse } from "@/shared/hooks/use-crud";
 import { axiosInstance } from "@/shared/lib/api-client";
 import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import type { components } from "@/shared/types/api-generated";
+import { PICKER_PAGE_SIZE } from "@/shared/ui/combobox";
 
 type User = components["schemas"]["User"];
 
-const PAGE_SIZE = 20;
 const DEFAULT_QUERY_STALE_TIME = 5 * 60 * 1000;
 
 type UsersListFilters = {
@@ -23,7 +23,7 @@ const fetchUsers = async (
   const res = await axiosInstance.get<PaginatedResponse<User>>("/users", {
     params: {
       page,
-      limit: PAGE_SIZE,
+      limit: PICKER_PAGE_SIZE,
       ...(availableOnly ? { available: true } : {}),
       ...(activeOnly ? { status: "ACTIVE" } : {}),
     },
