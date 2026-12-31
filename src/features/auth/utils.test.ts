@@ -10,6 +10,8 @@ describe("isOwnSitePath", () => {
   it.each([
     "https://evil.example",
     "//evil.example",
+    "//",
+    "//[",
     "/\\evil.example",
     "/\t/evil.example",
     "javascript:alert(1)",
