@@ -1,15 +1,20 @@
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 
-import type { InventoryItem } from "@/features/inventory/api/inventory.api";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { InfiniteCombobox, type ComboboxOption } from "@/shared/ui/combobox";
 import { parsePositiveInteger } from "@/shared/utils/parse-positive-integer";
 
 import type { PartEntry } from "../hooks/use-task-complete-sheet";
 
 type TaskCompletePartsProps = {
   parts: PartEntry[];
-  selectableItems: InventoryItem[];
+  partOptions: ComboboxOption[];
+  loadedPartCount: number;
+  fetchNextPage: () => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
   pickerItemId: string;
   pickerQty: string;
   onPickerItemChange: (id: string) => void;
@@ -20,7 +25,12 @@ type TaskCompletePartsProps = {
 
 export const TaskCompleteParts = ({
   parts,
-  selectableItems,
+  partOptions,
+  loadedPartCount,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
+  isFetchNextPageError,
   pickerItemId,
   pickerQty,
   onPickerItemChange,
@@ -30,25 +40,31 @@ export const TaskCompleteParts = ({
 }: TaskCompletePartsProps) => (
   <>
     <div className="flex min-w-0 gap-2">
-      <select
-        value={pickerItemId}
-        onChange={(e) => onPickerItemChange(e.target.value)}
-        className={cn(
-          "min-w-0 flex-1 truncate rounded-lg border border-border bg-panel px-2.5 py-2 text-sm shadow-sm transition-colors outline-none",
-          "focus:border-accent focus:ring-2 focus:ring-accent/50",
-          !pickerItemId && "text-text-3",
-        )}
-      >
-        <option value="">Select a part…</option>
-        {selectableItems.map((item) => {
-          const isLowStock = item.quantity > 0 && item.quantity <= item.minStockLevel;
-          return (
-            <option key={item.id} value={item.id}>
-              {isLowStock ? `${item.name} ⚠️ Low stock` : item.name}
-            </option>
-          );
-        })}
-      </select>
+      <div className="min-w-0 flex-1">
+        <InfiniteCombobox
+          value={pickerItemId}
+          onValueChange={onPickerItemChange}
+          options={partOptions}
+          loadedCount={loadedPartCount}
+          fetchNextPage={fetchNextPage}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+          placeholder="Select a part…"
+          clearable
+          renderOption={(opt) => (
+            <span className="flex w-full items-center justify-between gap-2">
+              <span className="truncate">{opt.label}</span>
+              {opt.meta?.isLowStock ? (
+                <span className="flex shrink-0 items-center gap-1 text-xs text-amber">
+                  <AlertTriangle className="size-3" />
+                  Low stock
+                </span>
+              ) : null}
+            </span>
+          )}
+        />
+      </div>
       <input
         type="number"
         min={1}

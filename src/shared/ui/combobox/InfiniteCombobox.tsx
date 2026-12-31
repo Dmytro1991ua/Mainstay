@@ -27,6 +27,8 @@ type InfiniteComboboxProps = {
    * (e.g. editing a record whose value sorts past the first page).
    */
   selectedOption?: ComboboxOption;
+  /** Rows loaded so far. Only needed when some of them are left out of `options`. */
+  loadedCount?: number;
   fetchNextPage?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
@@ -45,6 +47,7 @@ export const InfiniteCombobox = ({
   value,
   onValueChange,
   selectedOption,
+  loadedCount = options.length,
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
@@ -70,7 +73,14 @@ export const InfiniteCombobox = ({
     selected,
     handleOpenChange,
     handleSelect,
-  } = useCombobox({ options: allOptions, value, onValueChange, hasNextPage, fetchNextPage });
+  } = useCombobox({
+    options: allOptions,
+    value,
+    onValueChange,
+    loadedCount,
+    hasNextPage,
+    fetchNextPage,
+  });
 
   const loader = (
     <div className="flex justify-center py-1">
@@ -82,7 +92,7 @@ export const InfiniteCombobox = ({
     isFetchNextPageError,
     isFetchingNextPage: isFetchingNextPage ?? false,
     hasNextPage: hasNextPage ?? false,
-    loadedCount: options.length,
+    loadedCount,
   });
 
   const renderOptionItem = (opt: ComboboxOption) => (
@@ -177,7 +187,7 @@ export const InfiniteCombobox = ({
               </>
             ) : (
               <InfiniteScroll
-                dataLength={allOptions.length}
+                dataLength={loadedCount}
                 next={fetchNextPage ?? (() => {})}
                 hasMore={hasNextPage ?? false}
                 loader={hasFailedPage ? null : loader}

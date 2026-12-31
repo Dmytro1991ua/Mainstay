@@ -4,6 +4,7 @@ import { useState } from "react";
 import { fetchInventory } from "@/features/inventory/api/inventory.api";
 import type { InventoryItem } from "@/features/inventory/api/inventory.api";
 import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { PICKER_PAGE_SIZE, type ComboboxOption } from "@/shared/ui/combobox";
 import { toast } from "@/shared/ui/toast";
 import { parsePositiveInteger } from "@/shared/utils/parse-positive-integer";
 
@@ -35,10 +36,21 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
     task.category as TaskCategory | null,
   );
 
-  const { data: inventoryData } = useInfiniteQuery({
+  const {
+    data: inventoryData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteQuery({
     queryKey: ["inventory-picker"],
     queryFn: ({ pageParam }) =>
-      fetchInventory({ page: pageParam as number, limit: 50, sortBy: "name", sortOrder: "asc" }),
+      fetchInventory({
+        page: pageParam as number,
+        limit: PICKER_PAGE_SIZE,
+        sortBy: "name",
+        sortOrder: "asc",
+      }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta.page < last.meta.pages ? last.meta.page + 1 : undefined),
   });
@@ -62,11 +74,17 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
   const allChecked = checklistItems.every((i) => checkedItems.has(i));
   const canComplete = !!afterPhotoUrl && allChecked && !isUploadingPhoto;
 
-  const selectableItems = inventoryItems.filter((i) => {
-    const { isOutOfStock } = getStockLevel(i);
+  const partOptions: ComboboxOption[] = inventoryItems
+    .filter((i) => {
+      const { isOutOfStock } = getStockLevel(i);
 
-    return !isOutOfStock && !parts.some((p) => p.inventoryItemId === i.id);
-  });
+      return !isOutOfStock && !parts.some((p) => p.inventoryItemId === i.id);
+    })
+    .map((i) => ({
+      value: i.id,
+      label: i.name,
+      meta: { isLowStock: getStockLevel(i).isLowStock },
+    }));
 
   const toggleItem = (item: string) => {
     setCheckedItems((prev) => {
@@ -136,7 +154,12 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
     allChecked,
     isTemplateLoading,
     canComplete,
-    selectableItems,
+    partOptions,
+    loadedPartCount: inventoryItems.length,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
     handlePhotoUpload,
     toggleItem,
     handleAddPart,

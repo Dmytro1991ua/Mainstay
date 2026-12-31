@@ -30,7 +30,12 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
     allChecked,
     isTemplateLoading,
     canComplete,
-    selectableItems,
+    partOptions,
+    loadedPartCount,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
     handlePhotoUpload,
     toggleItem,
     handleAddPart,
@@ -90,7 +95,12 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
           <h3 className="mb-2 text-sm font-medium text-text">Parts used</h3>
           <TaskCompleteParts
             parts={parts}
-            selectableItems={selectableItems}
+            partOptions={partOptions}
+            loadedPartCount={loadedPartCount}
+            fetchNextPage={fetchNextPage}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isFetchNextPageError={isFetchNextPageError}
             pickerItemId={pickerItemId}
             pickerQty={pickerQty}
             onPickerItemChange={setPickerItemId}

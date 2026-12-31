@@ -8,6 +8,7 @@ type UseComboboxOptions = {
   options: ComboboxOption[];
   value?: string;
   onValueChange?: (value: string) => void;
+  loadedCount: number;
   hasNextPage?: boolean;
   fetchNextPage?: () => void;
 };
@@ -16,6 +17,7 @@ export const useCombobox = ({
   options,
   value,
   onValueChange,
+  loadedCount,
   hasNextPage = false,
   fetchNextPage,
 }: UseComboboxOptions) => {
@@ -27,7 +29,7 @@ export const useCombobox = ({
 
   useLoadAllPages({
     isActive: search !== "",
-    loadedCount: options.length,
+    loadedCount,
     hasNextPage,
     fetchNextPage,
   });
