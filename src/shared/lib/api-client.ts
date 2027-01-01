@@ -2,6 +2,7 @@ import axios, { AxiosError } from "axios";
 
 import { getApiErrorStatus, isAccountDeactivatedError } from "@/shared/lib/api-error";
 import { queryClient } from "@/shared/lib/query-client";
+import { REFRESH_TIMEOUT_MS, withRefreshLock } from "@/shared/lib/refresh-lock";
 import { useAuthStore } from "@/shared/stores/auth-store";
 
 declare module "axios" {
@@ -33,8 +34,13 @@ axiosInstance.interceptors.request.use((config) => {
 async function refreshAccessToken(): Promise<string> {
   // Uses axiosInstance itself — safe because the response interceptor below
   // skips retry-on-401 for /auth/* endpoints, so a failed refresh can't recurse.
-  refreshPromise ??= axiosInstance
-    .post<{ success: true; data: { accessToken: string; roles: string[] } }>("/auth/refresh")
+  refreshPromise ??= withRefreshLock(() =>
+    axiosInstance.post<{ success: true; data: { accessToken: string; roles: string[] } }>(
+      "/auth/refresh",
+      undefined,
+      { timeout: REFRESH_TIMEOUT_MS },
+    ),
+  )
     .then((res) => res.data.data.accessToken)
     .finally(() => {
       refreshPromise = null;
