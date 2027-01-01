@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useFormState } from "@/shared/hooks/use-form-state";
-import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { getApiErrorMessage, isOutdatedRecordError } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { sendInvite } from "../api/users-api";
@@ -11,7 +11,8 @@ import { INVITE_USER_DEFAULTS, inviteUserSchema } from "../validation";
 
 import type { InviteUserFormValues } from "../validation";
 
-const INVITES_KEY = ["users", "pending-invites"];
+const USERS_KEY = ["users"];
+const INVITES_KEY = [...USERS_KEY, "pending-invites"];
 
 export const useInviteUser = () => {
   const queryClient = useQueryClient();
@@ -21,6 +22,10 @@ export const useInviteUser = () => {
     onSuccess: (invite) => {
       queryClient.invalidateQueries({ queryKey: INVITES_KEY });
       toast.success("Invite sent", { description: `An invitation was sent to ${invite.email}.` });
+    },
+    onError: (error) => {
+      // The invite was just accepted, or someone else sent one: users and invites both changed.
+      if (isOutdatedRecordError(error)) queryClient.invalidateQueries({ queryKey: USERS_KEY });
     },
   });
 

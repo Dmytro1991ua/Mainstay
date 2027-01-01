@@ -5,7 +5,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 
-import { getApiErrorStatus } from "@/shared/lib/api-error";
+import { isOutdatedRecordError } from "@/shared/lib/api-error";
 
 export type PaginatedResponse<TItem = unknown> = {
   data: TItem[];
@@ -57,10 +57,7 @@ export const useMutation = <TData, TVariables>(
     mutationFn,
     onSuccess: invalidate,
     onError: (error) => {
-      const status = getApiErrorStatus(error);
-
-      // Refused because the record moved on or is gone, so what is on screen is out of date.
-      if (status === 404 || status === 409) invalidate();
+      if (isOutdatedRecordError(error)) invalidate();
     },
   });
 };

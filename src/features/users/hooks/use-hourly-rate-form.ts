@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { useMutation } from "@/shared/hooks/use-crud";
 import { useFormState } from "@/shared/hooks/use-form-state";
 import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
@@ -12,13 +12,16 @@ import { HOURLY_RATE_DEFAULTS, hourlyRateSchema, type HourlyRateFormValues } fro
 
 import type { User } from "../api/users-api";
 
+const USERS_KEY = "users";
+
 export const useHourlyRateForm = () => {
   const [target, setTarget] = useState<User | null>(null);
 
-  const mutation = useMutation({
-    mutationFn: ({ id, hourlyRate }: { id: string; hourlyRate: string | null }) =>
+  const mutation = useMutation(
+    USERS_KEY,
+    ({ id, hourlyRate }: { id: string; hourlyRate: string | null }) =>
       updateUserHourlyRate(id, hourlyRate),
-  });
+  );
 
   const { formState: form, onReset: close } = useFormState<HourlyRateFormValues>({
     initialValues: HOURLY_RATE_DEFAULTS,

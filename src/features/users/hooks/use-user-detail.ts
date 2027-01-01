@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { useMutation } from "@/shared/hooks/use-crud";
+import { getApiErrorMessage, isOutdatedRecordError } from "@/shared/lib/api-error";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { toast } from "@/shared/ui/toast";
 
@@ -12,7 +13,7 @@ import { invalidateReleasedWork } from "./invalidate-released-work";
 
 import type { User } from "../api/users-api";
 
-const USERS_KEY = ["users"];
+const USERS_KEY = "users";
 
 export const useUserDetail = (userId: string) => {
   const navigate = useNavigate();
@@ -32,33 +33,16 @@ export const useUserDetail = (userId: string) => {
     error,
     refetch,
   } = useQuery({
-    queryKey: [...USERS_KEY, userId],
+    queryKey: [USERS_KEY, userId],
     queryFn: () => getUser(userId),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteUser(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: USERS_KEY });
-      toast.success("User deleted");
-    },
-    onError: (error) =>
-      toast.error("Failed to delete user", { description: getApiErrorMessage(error) }),
-  });
+  const deleteMutation = useMutation(USERS_KEY, deleteUser);
 
-  const statusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "ACTIVE" | "INACTIVE" }) =>
-      updateUserStatus(id, status),
-    onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: USERS_KEY });
-      queryClient.invalidateQueries({ queryKey: [...USERS_KEY, userId] });
-      if (updated.status === "INACTIVE") invalidateReleasedWork(queryClient);
-      const label = updated.status === "ACTIVE" ? "activated" : "deactivated";
-      toast.success(`User ${label}`, { description: `${updated.userName} is now ${label}.` });
-    },
-    onError: (error) =>
-      toast.error("Failed to update user status", { description: getApiErrorMessage(error) }),
-  });
+  const statusMutation = useMutation(
+    USERS_KEY,
+    ({ id, status }: { id: string; status: "ACTIVE" | "INACTIVE" }) => updateUserStatus(id, status),
+  );
 
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [statusTarget, setStatusTarget] = useState<User | null>(null);
@@ -71,10 +55,13 @@ export const useUserDetail = (userId: string) => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
+      toast.success("User deleted");
       closeDelete();
       navigate({ to: "/users" });
-    } catch (err) {
-      console.error("Delete failed:", err);
+    } catch (error) {
+      toast.error("Failed to delete user", { description: getApiErrorMessage(error) });
+
+      if (isOutdatedRecordError(error)) closeDelete();
     }
   };
 
@@ -82,16 +69,32 @@ export const useUserDetail = (userId: string) => {
     if (user) setStatusTarget(user);
   };
   const closeStatus = () => setStatusTarget(null);
+  const changeStatus = async (id: string, status: "ACTIVE" | "INACTIVE") => {
+    try {
+      const updated = await statusMutation.mutateAsync({ id, status });
+
+      if (updated.status === "INACTIVE") invalidateReleasedWork(queryClient);
+
+      const label = updated.status === "ACTIVE" ? "activated" : "deactivated";
+
+      toast.success(`User ${label}`, { description: `${updated.userName} is now ${label}.` });
+
+      closeStatus();
+    } catch (error) {
+      toast.error("Failed to update user status", { description: getApiErrorMessage(error) });
+
+      if (isOutdatedRecordError(error)) closeStatus();
+    }
+  };
   const confirmDeactivate = async () => {
     if (!statusTarget) return;
 
-    await statusMutation.mutateAsync({ id: statusTarget.id, status: "INACTIVE" });
-    closeStatus();
+    await changeStatus(statusTarget.id, "INACTIVE");
   };
   const handleActivate = async () => {
     if (!user) return;
 
-    await statusMutation.mutateAsync({ id: user.id, status: "ACTIVE" });
+    await changeStatus(user.id, "ACTIVE");
   };
 
   return {

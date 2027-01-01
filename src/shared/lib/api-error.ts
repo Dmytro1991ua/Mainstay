@@ -45,3 +45,10 @@ const ACCOUNT_DEACTIVATED_MESSAGE = "Your account has been deactivated";
 
 export const isAccountDeactivatedError = (error: unknown): boolean =>
   getApiErrorStatus(error) === 403 && getApiErrorMessage(error, "") === ACCOUNT_DEACTIVATED_MESSAGE;
+
+/** Refused because the record moved on or is gone, so what is on screen is out of date. */
+export const isOutdatedRecordError = (error: unknown): boolean => {
+  const status = getApiErrorStatus(error);
+
+  return status === 404 || status === 409;
+};
