@@ -47,4 +47,15 @@ describe("useUsersData search", () => {
     await waitFor(() => expect(getUsers).toHaveBeenCalled());
     expect(getUsers.mock.calls[0]?.[0]?.search).toBeUndefined();
   });
+
+  it("keeps a user found by the name as it is shown", async () => {
+    getUsers.mockResolvedValue({
+      data: [{ id: "u2", email: "zk@example.com", userName: "zoe_konst", roles: ["TECHNICIAN"] }],
+      meta: { page: 1, pages: 1, total: 1, limit: 100 },
+    });
+
+    const { result } = renderHook(() => useUsersData({ search: "Zoe Konst" }), { wrapper });
+
+    await waitFor(() => expect(result.current.rows).toHaveLength(1));
+  });
 });

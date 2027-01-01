@@ -23,6 +23,9 @@ const getPrimaryRole = (roles: User["roles"]): UserRole => {
   return "TECHNICIAN";
 };
 
+// Names are shown with spaces ("Zoe Konst") but stored with underscores.
+const toUserNameSearch = (search: string): string => search.replace(/\s+/g, "_");
+
 export const useUsersData = (tableState: TableUrlState) => {
   const currentUser = useAuthStore((s) => s.user);
   const roles = currentUser?.roles ?? [];
@@ -101,7 +104,11 @@ export const useUsersData = (tableState: TableUrlState) => {
     if (search) {
       const name = (row.userName ?? "").toLowerCase();
 
-      return name.includes(search) || row.email.toLowerCase().includes(search);
+      return (
+        name.includes(search) ||
+        name.includes(toUserNameSearch(search)) ||
+        row.email.toLowerCase().includes(search)
+      );
     }
 
     return true;
