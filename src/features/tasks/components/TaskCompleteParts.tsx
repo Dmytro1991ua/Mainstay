@@ -14,6 +14,8 @@ type TaskCompletePartsProps = {
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isLoading: boolean;
+  isLoadingError: boolean;
   isFetchNextPageError: boolean;
   pickerItemId: string;
   pickerQty: string;
@@ -30,6 +32,8 @@ export const TaskCompleteParts = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isLoading,
+  isLoadingError,
   isFetchNextPageError,
   pickerItemId,
   pickerQty,
@@ -49,6 +53,8 @@ export const TaskCompleteParts = ({
           fetchNextPage={fetchNextPage}
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
+          isLoading={isLoading}
+          isLoadingError={isLoadingError}
           isFetchNextPageError={isFetchNextPageError}
           placeholder="Select a part…"
           clearable

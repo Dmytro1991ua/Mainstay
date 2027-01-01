@@ -12,6 +12,8 @@ const openAfterFailedPage = () => {
     <InfiniteCombobox
       options={OPTIONS}
       hasNextPage
+      isLoading={false}
+      isLoadingError={false}
       isFetchNextPageError
       fetchNextPage={fetchNextPage}
     />,
@@ -33,7 +35,13 @@ describe("InfiniteCombobox after a failed page", () => {
 
   // A background reload clears the error without fetching the page that failed.
   it("keeps offering Retry until that page has loaded", () => {
-    const props = { options: OPTIONS, hasNextPage: true, fetchNextPage: vi.fn() };
+    const props = {
+      options: OPTIONS,
+      hasNextPage: true,
+      fetchNextPage: vi.fn(),
+      isLoading: false,
+      isLoadingError: false,
+    };
     const { rerender } = render(<InfiniteCombobox {...props} isFetchNextPageError />);
     fireEvent.click(screen.getByRole("button", { name: /select an option/i }));
 
@@ -52,5 +60,78 @@ describe("InfiniteCombobox after a failed page", () => {
 
     expect(screen.queryByText("No results")).toBeNull();
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+  });
+});
+
+describe("InfiniteCombobox clear button", () => {
+  const renderSelected = (disabled = false) => {
+    const onValueChange = vi.fn();
+    render(
+      <InfiniteCombobox
+        options={OPTIONS}
+        value="1"
+        onValueChange={onValueChange}
+        isLoading={false}
+        isLoadingError={false}
+        isFetchNextPageError={false}
+        clearable
+        disabled={disabled}
+      />,
+    );
+
+    return { onValueChange, clearButton: screen.getByRole("button", { name: "Clear selection" }) };
+  };
+
+  it("sits outside the trigger and clears without opening the list", () => {
+    const { onValueChange, clearButton } = renderSelected();
+
+    fireEvent.click(clearButton);
+
+    expect(clearButton.parentElement?.closest("button")).toBeNull();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("");
+    expect(screen.queryByPlaceholderText("Search...")).toBeNull();
+  });
+
+  it("does nothing while the picker is disabled", () => {
+    const { onValueChange, clearButton } = renderSelected(true);
+
+    fireEvent.click(clearButton);
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("InfiniteCombobox before the first page has loaded", () => {
+  const openEmpty = (state: { isLoading: boolean; isLoadingError: boolean }) => {
+    const fetchNextPage = vi.fn();
+    render(
+      <InfiniteCombobox
+        options={[]}
+        isFetchNextPageError={false}
+        fetchNextPage={fetchNextPage}
+        {...state}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /select an option/i }));
+
+    return fetchNextPage;
+  };
+
+  it("offers Retry when it failed, also while searching", () => {
+    const fetchNextPage = openEmpty({ isLoading: false, isLoadingError: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.change(screen.getByPlaceholderText("Search..."), { target: { value: "zzz" } });
+
+    expect(fetchNextPage).toHaveBeenCalledOnce();
+    expect(screen.getByText("Couldn't load the list.")).toBeTruthy();
+    expect(screen.queryByText("No results")).toBeNull();
+  });
+
+  it("says it is loading instead of claiming there are no results", () => {
+    openEmpty({ isLoading: true, isLoadingError: false });
+
+    expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(screen.queryByText("No results")).toBeNull();
   });
 });

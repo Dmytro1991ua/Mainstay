@@ -41,6 +41,8 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
     isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ["inventory-picker"],
@@ -159,6 +161,8 @@ export const useTaskCompleteSheet = (task: Task, onClose: () => void) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
     isFetchNextPageError,
     handlePhotoUpload,
     toggleItem,

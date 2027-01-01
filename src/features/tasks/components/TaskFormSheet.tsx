@@ -52,6 +52,8 @@ export const TaskFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
     isFetchNextPageError,
   } = useUsersList({
     availableOnly: isAdd,
@@ -69,6 +71,8 @@ export const TaskFormSheet = ({
     fetchNextPage: fetchAssetsNextPage,
     hasNextPage: hasAssetsNextPage,
     isFetchingNextPage: isFetchingAssetsNextPage,
+    isLoading: isLoadingAssets,
+    isLoadingError: isAssetsLoadingError,
     isFetchNextPageError: isAssetsNextPageError,
   } = useAssetsQuery(
     { limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
@@ -169,6 +173,8 @@ export const TaskFormSheet = ({
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}
               isFetchingNextPage={isFetchingNextPage}
+              isLoading={isLoading}
+              isLoadingError={isLoadingError}
               isFetchNextPageError={isFetchNextPageError}
               canManage={canManage}
             />
@@ -185,6 +191,8 @@ export const TaskFormSheet = ({
               fetchNextPage={fetchAssetsNextPage}
               hasNextPage={hasAssetsNextPage}
               isFetchingNextPage={isFetchingAssetsNextPage}
+              isLoading={isLoadingAssets}
+              isLoadingError={isAssetsLoadingError}
               isFetchNextPageError={isAssetsNextPageError}
               disabled={!canManage}
             />

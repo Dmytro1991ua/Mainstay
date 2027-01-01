@@ -32,6 +32,10 @@ type InfiniteComboboxProps = {
   fetchNextPage?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  /** The first page is loading. */
+  isLoading: boolean;
+  /** The first page failed to load, so there is nothing to show yet. */
+  isLoadingError: boolean;
   /** Required, so no picker can leave a failed page looking like "no results". */
   isFetchNextPageError: boolean;
   placeholder?: string;
@@ -51,6 +55,8 @@ export const InfiniteCombobox = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isLoading,
+  isLoadingError,
   isFetchNextPageError,
   placeholder = "Select an option",
   searchPlaceholder = "Search...",
@@ -84,16 +90,21 @@ export const InfiniteCombobox = ({
 
   const loader = (
     <div className="flex justify-center py-1">
-      <InlineLoader label="Loading more…" />
+      <InlineLoader label={isLoading ? "Loading…" : "Loading more…"} />
     </div>
   );
 
-  const hasFailedPage = useHasFailedPage({
+  const hasFailedNextPage = useHasFailedPage({
     isFetchNextPageError,
     isFetchingNextPage: isFetchingNextPage ?? false,
     hasNextPage: hasNextPage ?? false,
     loadedCount,
   });
+
+  const hasFailedPage = isLoadingError || hasFailedNextPage;
+  const isFetchingPage = isLoading || (isFetchingNextPage ?? false);
+
+  const isClearShown = clearable && selected !== undefined;
 
   const renderOptionItem = (opt: ComboboxOption) => (
     <button
@@ -115,38 +126,39 @@ export const InfiniteCombobox = ({
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange}>
-      <PopoverPrimitive.Trigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          aria-expanded={open}
-          className={cn(
-            "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-sm shadow-sm transition-colors",
-            "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            selected ? "text-text" : "text-text-3",
-            error && "border-red focus:ring-red/30",
-          )}
-        >
-          <span className="truncate">{selected?.label ?? placeholder}</span>
-          <span className="flex shrink-0 items-center gap-1">
-            {clearable && selected && (
-              <button
-                type="button"
-                aria-label="Clear selection"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onValueChange?.("");
-                }}
-                className="rounded p-0.5 text-text-3 hover:text-text"
-              >
-                <X className="size-3.5" />
-              </button>
+      <div className="relative">
+        <PopoverPrimitive.Trigger asChild>
+          <button
+            type="button"
+            disabled={disabled}
+            aria-expanded={open}
+            className={cn(
+              "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-panel px-3 py-2 text-sm shadow-sm transition-colors",
+              "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              selected ? "text-text" : "text-text-3",
+              error && "border-red focus:ring-red/30",
             )}
-            <ChevronsUpDown className="size-4 text-text-3" />
-          </span>
-        </button>
-      </PopoverPrimitive.Trigger>
+          >
+            <span className="truncate">{selected?.label ?? placeholder}</span>
+            <ChevronsUpDown
+              // The margin leaves room for the clear button, which lies over the trigger.
+              className={cn("size-4 shrink-0 text-text-3", isClearShown && "ml-5.5")}
+            />
+          </button>
+        </PopoverPrimitive.Trigger>
+        {isClearShown ? (
+          <button
+            type="button"
+            aria-label="Clear selection"
+            disabled={disabled}
+            onClick={() => onValueChange?.("")}
+            className="absolute top-1/2 right-8 -translate-y-1/2 rounded p-0.5 text-text-3 hover:text-text disabled:pointer-events-none disabled:opacity-50"
+          >
+            <X className="size-3.5" />
+          </button>
+        ) : null}
+      </div>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           align="start"
@@ -179,11 +191,11 @@ export const InfiniteCombobox = ({
           >
             {search ? (
               <>
-                {filtered.length === 0 && !isFetchingNextPage && !hasFailedPage ? (
+                {filtered.length === 0 && !isFetchingPage && !hasFailedPage ? (
                   <p className="py-2 text-center text-sm text-text-3">No results</p>
                 ) : null}
                 {filtered.map((opt) => renderOptionItem(opt))}
-                {isFetchingNextPage ? loader : null}
+                {isFetchingPage ? loader : null}
               </>
             ) : (
               <InfiniteScroll
@@ -194,15 +206,16 @@ export const InfiniteCombobox = ({
                 scrollableTarget={scrollContainerId}
                 style={{ overflow: "visible" }}
               >
-                {allOptions.length === 0 && !isFetchingNextPage && !hasFailedPage && (
+                {allOptions.length === 0 && !isFetchingPage && !hasFailedPage && (
                   <p className="py-2 text-center text-sm text-text-3">No results</p>
                 )}
                 {allOptions.map((opt) => renderOptionItem(opt))}
+                {isLoading ? loader : null}
               </InfiniteScroll>
             )}
             {hasFailedPage ? (
               <div className="flex items-center justify-center gap-2 py-1 text-sm text-text-3">
-                <span>Couldn&apos;t load more.</span>
+                <span>{isLoadingError ? "Couldn't load the list." : "Couldn't load more."}</span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => fetchNextPage?.()}>
                   Retry
                 </Button>

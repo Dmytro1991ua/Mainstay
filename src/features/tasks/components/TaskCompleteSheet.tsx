@@ -36,6 +36,8 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
     isFetchNextPageError,
     handlePhotoUpload,
     toggleItem,
@@ -104,6 +106,8 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
             fetchNextPage={fetchNextPage}
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
+            isLoading={isLoading}
+            isLoadingError={isLoadingError}
             isFetchNextPageError={isFetchNextPageError}
             pickerItemId={pickerItemId}
             pickerQty={pickerQty}

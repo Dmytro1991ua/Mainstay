@@ -38,6 +38,8 @@ export const WorkOrderRequestFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
     isFetchNextPageError,
   } = useAssetsQuery({ limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" });
 
@@ -113,6 +115,8 @@ export const WorkOrderRequestFormSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isLoading={isLoading}
+                isLoadingError={isLoadingError}
                 isFetchNextPageError={isFetchNextPageError}
                 placeholder="Link an asset (optional)"
                 clearable

@@ -12,6 +12,8 @@ type AssetFieldProps = {
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isLoading: boolean;
+  isLoadingError: boolean;
   isFetchNextPageError: boolean;
   disabled: boolean;
 };
@@ -23,6 +25,8 @@ export const AssetField = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isLoading,
+  isLoadingError,
   isFetchNextPageError,
   disabled,
 }: AssetFieldProps) => (
@@ -35,6 +39,8 @@ export const AssetField = ({
       fetchNextPage={fetchNextPage}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
+      isLoading={isLoading}
+      isLoadingError={isLoadingError}
       isFetchNextPageError={isFetchNextPageError}
       placeholder="Link an asset (optional)"
       disabled={disabled}

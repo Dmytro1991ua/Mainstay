@@ -22,12 +22,19 @@ export const RaiseReorderSheet = ({
   onClose,
   isSaving,
 }: RaiseReorderSheetProps) => {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
-    useInventoryQuery({
-      limit: PICKER_PAGE_SIZE,
-      sortBy: "name",
-      sortOrder: "asc",
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  } = useInventoryQuery({
+    limit: PICKER_PAGE_SIZE,
+    sortBy: "name",
+    sortOrder: "asc",
+  });
 
   const itemOptions =
     data?.pages
@@ -54,6 +61,8 @@ export const RaiseReorderSheet = ({
           fetchNextPage={fetchNextPage}
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
+          isLoading={isLoading}
+          isLoadingError={isLoadingError}
           isFetchNextPageError={isFetchNextPageError}
           placeholder="Select an item to reorder"
           renderOption={(opt) => (
