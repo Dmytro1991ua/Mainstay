@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/shared/ui/dialog";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 
 import { useCancelReason } from "../hooks/use-cancel-reason";
 
@@ -34,6 +35,9 @@ export const TaskCancelDialog = ({
     onClose,
   );
 
+  const { isConfirming, confirm } = usePendingConfirm(handleConfirm);
+  const isBusy = isCancelling || isConfirming;
+
   return (
     <Dialog open={target !== null} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent>
@@ -56,7 +60,7 @@ export const TaskCancelDialog = ({
               id="cancel-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              disabled={isCancelling}
+              disabled={isBusy}
               placeholder="Describe why this task is being cancelled…"
               maxLength={500}
               rows={3}
@@ -71,12 +75,12 @@ export const TaskCancelDialog = ({
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" onClick={handleClose} disabled={isCancelling}>
+            <Button variant="outline" onClick={handleClose} disabled={isBusy}>
               Back
             </Button>
           </DialogClose>
-          <Button variant="destructive" onClick={handleConfirm} disabled={!isValid || isCancelling}>
-            {isCancelling ? "Cancelling…" : "Cancel task"}
+          <Button variant="destructive" onClick={() => confirm()} disabled={!isValid || isBusy}>
+            {isBusy ? "Cancelling…" : "Cancel task"}
           </Button>
         </DialogFooter>
       </DialogContent>

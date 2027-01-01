@@ -4,6 +4,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { FileDropzone } from "@/shared/ui/file-dropzone";
 import { FormSheet } from "@/shared/ui/sheet";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 
 type TaskStartSheetProps = {
   isOpen: boolean;
@@ -14,7 +15,7 @@ type TaskStartSheetProps = {
   isStarting: boolean;
   onClose: () => void;
   onPhotoUpload: (files: File[]) => void;
-  onStart: () => void;
+  onStart: () => Promise<void>;
 };
 
 export const TaskStartSheet = ({
@@ -28,6 +29,9 @@ export const TaskStartSheet = ({
   onPhotoUpload,
   onStart,
 }: TaskStartSheetProps) => {
+  const { isConfirming, confirm } = usePendingConfirm(onStart);
+  const isBusy = isStarting || isConfirming;
+
   let uploadLabel = "Click or drag to upload before photo";
   if (isUploading)
     uploadLabel = uploadProgress > 0 ? `Uploading… ${uploadProgress}%` : "Uploading…";
@@ -40,16 +44,12 @@ export const TaskStartSheet = ({
       footer={
         <>
           <div className="flex-1" />
-          <Button variant="outline" onClick={onClose} disabled={isStarting}>
+          <Button variant="outline" onClick={onClose} disabled={isBusy}>
             Cancel
           </Button>
-          <Button onClick={onStart} disabled={!photoUrl || isUploading || isStarting}>
-            {isStarting ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Play className="size-3.5" />
-            )}
-            {isStarting ? "Starting…" : "Start Work"}
+          <Button onClick={() => confirm()} disabled={!photoUrl || isUploading || isBusy}>
+            {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3.5" />}
+            {isBusy ? "Starting…" : "Start Work"}
           </Button>
         </>
       }

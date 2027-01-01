@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form-field";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 import { formatMoney, isValidMoneyInput, MONEY_INPUT_ERROR } from "@/shared/utils";
 
 import { REORDER_ACTIONS } from "../config";
@@ -46,6 +47,9 @@ export const ReorderReceiveDialog = ({
 
   const handleConfirm = () => onConfirm(trimmed ? { receivedUnitCost: trimmed } : {});
 
+  const { isConfirming, confirm } = usePendingConfirm(handleConfirm);
+  const isBusy = isReceiving || isConfirming;
+
   return (
     <Dialog open={target !== null} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent>
@@ -66,7 +70,7 @@ export const ReorderReceiveDialog = ({
               placeholder="e.g. 8.50"
               value={price}
               onChange={setPrice}
-              disabled={isReceiving}
+              disabled={isBusy}
               error={isInvalid ? MONEY_INPUT_ERROR : undefined}
               hint={
                 target?.unitCostAtRaise != null
@@ -78,12 +82,12 @@ export const ReorderReceiveDialog = ({
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" onClick={handleClose} disabled={isReceiving}>
+            <Button variant="outline" onClick={handleClose} disabled={isBusy}>
               Back
             </Button>
           </DialogClose>
-          <Button onClick={handleConfirm} disabled={isInvalid || isReceiving}>
-            {isReceiving ? "Receiving…" : confirmLabel}
+          <Button onClick={() => confirm()} disabled={isInvalid || isBusy}>
+            {isBusy ? "Receiving…" : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

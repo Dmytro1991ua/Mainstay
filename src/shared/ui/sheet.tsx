@@ -4,6 +4,8 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import { usePendingConfirm } from "./use-pending-confirm";
+
 import type * as React from "react";
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
@@ -150,17 +152,22 @@ type FormSheetFooterProps = {
   saveLabel: string;
 };
 
-export const FormSheetFooter = ({ onSave, isSaving, saveLabel }: FormSheetFooterProps) => (
-  <>
-    <div className="flex-1" />
-    <SheetClose asChild>
-      <Button variant="outline">Cancel</Button>
-    </SheetClose>
-    <Button onClick={onSave} disabled={isSaving}>
-      {isSaving ? "Saving…" : saveLabel}
-    </Button>
-  </>
-);
+export const FormSheetFooter = ({ onSave, isSaving, saveLabel }: FormSheetFooterProps) => {
+  const { isConfirming, confirm } = usePendingConfirm(onSave);
+  const isBusy = isSaving || isConfirming;
+
+  return (
+    <>
+      <div className="flex-1" />
+      <SheetClose asChild>
+        <Button variant="outline">Cancel</Button>
+      </SheetClose>
+      <Button onClick={confirm} disabled={isBusy}>
+        {isBusy ? "Saving…" : saveLabel}
+      </Button>
+    </>
+  );
+};
 
 // ─── FormSheet ────────────────────────────────────────────────────────────────
 

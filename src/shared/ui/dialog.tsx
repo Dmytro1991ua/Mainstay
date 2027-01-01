@@ -153,7 +153,7 @@ export function ConfirmDialog({
           </DialogClose>
           <Button
             variant={variant === "destructive" ? "destructive" : "default"}
-            onClick={confirm}
+            onClick={() => confirm()}
             disabled={isConfirming}
           >
             {confirmLabel}
@@ -192,34 +192,39 @@ export const FormDialog = ({
   isSaving,
   submitVariant = "default",
   children,
-}: FormDialogProps) => (
-  <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-    <DialogContent>
-      <form onSubmit={onSubmit} noValidate>
-        <DialogBody className="flex flex-col items-center gap-3 pb-2 pt-8 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-panel-2">
-            {icon}
-          </div>
-          <div className="flex flex-col items-center gap-1">
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </div>
-          <div className="w-full text-left">{children}</div>
-        </DialogBody>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="outline" disabled={isSaving}>
-              Back
+}: FormDialogProps) => {
+  const { isConfirming, confirm } = usePendingConfirm(onSubmit);
+  const isBusy = isSaving || isConfirming;
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent>
+        <form onSubmit={confirm} noValidate>
+          <DialogBody className="flex flex-col items-center gap-3 pb-2 pt-8 text-center">
+            <div className="flex size-12 items-center justify-center rounded-full bg-panel-2">
+              {icon}
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <DialogTitle>{title}</DialogTitle>
+              <DialogDescription>{description}</DialogDescription>
+            </div>
+            <div className="w-full text-left">{children}</div>
+          </DialogBody>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="outline" disabled={isBusy}>
+                Back
+              </Button>
+            </DialogClose>
+            <Button type="submit" variant={submitVariant} disabled={isBusy}>
+              {isBusy ? savingLabel : submitLabel}
             </Button>
-          </DialogClose>
-          <Button type="submit" variant={submitVariant} disabled={isSaving}>
-            {isSaving ? savingLabel : submitLabel}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
-);
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 // ─── Title / Description ──────────────────────────────────────────────────────
 
