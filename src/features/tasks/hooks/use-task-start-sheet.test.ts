@@ -23,7 +23,7 @@ vi.mock("@/shared/utils/image", () => ({ MAX_PHOTO_SIZE: 1, readImageFile: vi.fn
 const OPEN_TASK = { id: "t1", status: "OPEN", beforePhotoUrl: null } as Task;
 const PHOTO = new File(["x"], "before.png", { type: "image/png" });
 
-const renderSheet = () => renderHook(() => useTaskStartSheet(OPEN_TASK)).result;
+const renderSheet = (task = OPEN_TASK) => renderHook(() => useTaskStartSheet(task)).result;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -50,5 +50,13 @@ describe("useTaskStartSheet", () => {
       id: "t1",
       data: { status: "IN_PROGRESS" },
     });
+  });
+
+  it("sends the status even when its copy of the task already says In Progress", async () => {
+    const sheet = renderSheet({ ...OPEN_TASK, status: "IN_PROGRESS" });
+
+    await act(() => sheet.current.handleStart());
+
+    expect(updateStatus).toHaveBeenCalledOnce();
   });
 });

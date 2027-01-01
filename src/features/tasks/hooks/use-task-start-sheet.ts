@@ -21,10 +21,9 @@ export const useTaskStartSheet = (task: Task) => {
     task.beforePhotoUrl ?? null,
   );
 
+  // Sent even if `task` already says In Progress: that copy may be older than the last change.
   const handleStart = async () => {
-    if (task.status !== "IN_PROGRESS") {
-      await updateMutation.mutateAsync({ id: task.id, data: { status: "IN_PROGRESS" } });
-    }
+    await updateMutation.mutateAsync({ id: task.id, data: { status: "IN_PROGRESS" } });
   };
 
   return {
