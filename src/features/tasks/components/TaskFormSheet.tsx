@@ -3,7 +3,7 @@ import { Controller } from "react-hook-form";
 import { useAssetsQuery } from "@/features/assets";
 import { cn } from "@/shared/lib/utils";
 import { useAuthStore } from "@/shared/stores/auth-store";
-import { toComboboxOption } from "@/shared/ui/combobox";
+import { PICKER_PAGE_SIZE, toComboboxOption } from "@/shared/ui/combobox";
 import { ControlledDatePicker } from "@/shared/ui/date-picker";
 import { FormField } from "@/shared/ui/form-field";
 import { Select } from "@/shared/ui/select";
@@ -52,6 +52,9 @@ export const TaskFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
   } = useUsersList({
     availableOnly: isAdd,
     activeOnly: true,
@@ -68,7 +71,13 @@ export const TaskFormSheet = ({
     fetchNextPage: fetchAssetsNextPage,
     hasNextPage: hasAssetsNextPage,
     isFetchingNextPage: isFetchingAssetsNextPage,
-  } = useAssetsQuery({ limit: 20, sortBy: "name", sortOrder: "asc" }, { enabled: canManage });
+    isLoading: isLoadingAssets,
+    isLoadingError: isAssetsLoadingError,
+    isFetchNextPageError: isAssetsNextPageError,
+  } = useAssetsQuery(
+    { limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
+    { enabled: canManage },
+  );
 
   const assetOptions =
     assetsData?.pages
@@ -164,6 +173,9 @@ export const TaskFormSheet = ({
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}
               isFetchingNextPage={isFetchingNextPage}
+              isLoading={isLoading}
+              isLoadingError={isLoadingError}
+              isFetchNextPageError={isFetchNextPageError}
               canManage={canManage}
             />
           )}
@@ -179,6 +191,9 @@ export const TaskFormSheet = ({
               fetchNextPage={fetchAssetsNextPage}
               hasNextPage={hasAssetsNextPage}
               isFetchingNextPage={isFetchingAssetsNextPage}
+              isLoading={isLoadingAssets}
+              isLoadingError={isAssetsLoadingError}
+              isFetchNextPageError={isAssetsNextPageError}
               disabled={!canManage}
             />
           )}

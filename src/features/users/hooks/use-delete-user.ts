@@ -1,25 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { useMutation } from "@/shared/hooks/use-crud";
+import { getApiErrorMessage, isOutdatedRecordError } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { deleteUser } from "../api/users-api";
 
 import type { UserTableRow } from "./use-users";
 
-const USERS_KEY = ["users"];
+const USERS_KEY = "users";
 
 export const useDeleteUser = () => {
-  const queryClient = useQueryClient();
-
-  const mutation = useMutation({
-    mutationFn: (id: string) => deleteUser(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: USERS_KEY });
-      toast.success("User deleted");
-    },
-    onError: () => toast.error("Failed to delete user"),
-  });
+  const mutation = useMutation(USERS_KEY, deleteUser);
 
   const [deleteTarget, setDeleteTarget] = useState<UserTableRow | null>(null);
 
@@ -29,7 +21,17 @@ export const useDeleteUser = () => {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
 
-    await mutation.mutateAsync(deleteTarget.id, { onSuccess: closeDialog });
+    try {
+      await mutation.mutateAsync(deleteTarget.id);
+
+      toast.success("User deleted");
+
+      closeDialog();
+    } catch (error) {
+      toast.error("Failed to delete user", { description: getApiErrorMessage(error) });
+
+      if (isOutdatedRecordError(error)) closeDialog();
+    }
   };
 
   return {

@@ -41,6 +41,7 @@ export const ReordersTable = ({ tableState, onSetTableState }: ReordersTableProp
     closeSheet,
     inventoryItemId,
     setInventoryItemId,
+    itemError,
     handleSubmit,
     isSaving,
   } = useReorderForm();
@@ -99,6 +100,7 @@ export const ReordersTable = ({ tableState, onSetTableState }: ReordersTableProp
       <RaiseReorderSheet
         open={isOpen}
         value={inventoryItemId}
+        error={itemError}
         onValueChange={setInventoryItemId}
         onSave={handleSubmit}
         onClose={closeSheet}

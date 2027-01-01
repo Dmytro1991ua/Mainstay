@@ -1,27 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { useMutation } from "@/shared/hooks/use-crud";
+import { getApiErrorMessage, isOutdatedRecordError } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { cancelInvite } from "../api/users-api";
 
 import type { UserTableRow } from "./use-users";
 
-const USERS_KEY = ["users"];
+const USERS_KEY = "users";
 
 export const useCancelInvite = () => {
-  const queryClient = useQueryClient();
-
-  const mutation = useMutation({
-    mutationFn: (id: string) => cancelInvite(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: USERS_KEY });
-      toast.success("Invite cancelled");
-    },
-    onError: (error) =>
-      toast.error("Failed to cancel invite", { description: getApiErrorMessage(error) }),
-  });
+  const mutation = useMutation(USERS_KEY, cancelInvite);
 
   const [cancelTarget, setCancelTarget] = useState<UserTableRow | null>(null);
 
@@ -31,7 +21,17 @@ export const useCancelInvite = () => {
   const confirmCancel = async () => {
     if (!cancelTarget) return;
 
-    await mutation.mutateAsync(cancelTarget.id, { onSuccess: closeDialog });
+    try {
+      await mutation.mutateAsync(cancelTarget.id);
+
+      toast.success("Invite cancelled");
+
+      closeDialog();
+    } catch (error) {
+      toast.error("Failed to cancel invite", { description: getApiErrorMessage(error) });
+
+      if (isOutdatedRecordError(error)) closeDialog();
+    }
   };
 
   return {

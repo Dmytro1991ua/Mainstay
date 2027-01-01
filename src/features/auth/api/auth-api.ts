@@ -1,4 +1,5 @@
 import { axiosInstance } from "@/shared/lib/api-client";
+import { REFRESH_TIMEOUT_MS } from "@/shared/lib/refresh-lock";
 import type { components } from "@/shared/types/api-generated";
 
 export type RegisterInput = components["schemas"]["RegisterInput"];
@@ -27,8 +28,11 @@ export const logout = async () => {
 };
 
 export const refresh = async () => {
-  const { data } =
-    await axiosInstance.post<components["schemas"]["LoginResponse"]>("/auth/refresh");
+  const { data } = await axiosInstance.post<components["schemas"]["LoginResponse"]>(
+    "/auth/refresh",
+    undefined,
+    { timeout: REFRESH_TIMEOUT_MS },
+  );
 
   return data.data;
 };

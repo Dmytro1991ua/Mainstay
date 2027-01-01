@@ -20,7 +20,7 @@ export const useTaskDetail = (taskId: string) => {
   const isTechnician =
     roles.includes("TECHNICIAN") && !roles.some((r) => r === "ADMIN" || r === "MANAGER");
   const canManage = !isTechnician;
-  const canDelete = roles.includes("ADMIN") || roles.includes("MANAGER");
+  const canDelete = roles.includes("ADMIN");
 
   const {
     data: task,

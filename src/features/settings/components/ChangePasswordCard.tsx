@@ -23,7 +23,7 @@ export const ChangePasswordCard = () => {
       <h3 className="mb-4 text-[14px] font-semibold">Change password</h3>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col">
         {CHANGE_PASSWORD_FIELDS.map((field) => (
-          <FormField key={field.name} label={field.label} error={errors[field.name]}>
+          <FormField key={field.name} id={field.id} label={field.label} error={errors[field.name]}>
             <PasswordInput
               id={field.id}
               placeholder={field.placeholder}

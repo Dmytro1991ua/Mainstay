@@ -1,13 +1,35 @@
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
 
-import { isAccountDeactivatedError } from "./api-error";
+import { getApiErrorMessage, isAccountDeactivatedError } from "./api-error";
 
 const apiError = (status: number, message: string) =>
   new AxiosError("failed", "ERR", undefined, undefined, {
     status,
     data: { success: false, error: { code: "ERROR", message } },
   } as never);
+
+describe("getApiErrorMessage", () => {
+  it("names the refused fields of a validation failure", () => {
+    const error = new AxiosError("failed", "ERR", undefined, undefined, {
+      status: 400,
+      data: {
+        success: false,
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Validation failed",
+          fieldErrors: { reorderQuantity: ["Must be at least 1"] },
+        },
+      },
+    } as never);
+
+    expect(getApiErrorMessage(error)).toBe("Reorder quantity: Must be at least 1");
+  });
+
+  it("uses the server's message when no field is named", () => {
+    expect(getApiErrorMessage(apiError(409, "Already reviewed"))).toBe("Already reviewed");
+  });
+});
 
 describe("isAccountDeactivatedError", () => {
   it("recognises the deactivated-account response", () => {

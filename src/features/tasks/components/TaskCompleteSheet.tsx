@@ -2,6 +2,7 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
 import { FormSheet } from "@/shared/ui/sheet";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 
 import { useTaskCompleteSheet } from "../hooks/use-task-complete-sheet";
 
@@ -30,7 +31,14 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
     allChecked,
     isTemplateLoading,
     canComplete,
-    selectableItems,
+    partOptions,
+    loadedPartCount,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
     handlePhotoUpload,
     toggleItem,
     handleAddPart,
@@ -38,6 +46,9 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
     handleComplete,
     isCompleting,
   } = useTaskCompleteSheet(task, onClose);
+
+  const { isConfirming, confirm } = usePendingConfirm(handleComplete);
+  const isBusy = isCompleting || isConfirming;
 
   return (
     <FormSheet
@@ -47,16 +58,16 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
       footer={
         <>
           <div className="flex-1" />
-          <Button variant="outline" onClick={onClose} disabled={isCompleting}>
+          <Button variant="outline" onClick={onClose} disabled={isBusy}>
             Cancel
           </Button>
-          <Button onClick={handleComplete} disabled={!canComplete || isCompleting}>
-            {isCompleting ? (
+          <Button onClick={() => confirm()} disabled={!canComplete || isBusy}>
+            {isBusy ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (
               <CheckCircle2 className="size-3.5" />
             )}
-            {isCompleting ? "Completing…" : "Mark as Completed"}
+            {isBusy ? "Completing…" : "Mark as Completed"}
           </Button>
         </>
       }
@@ -90,7 +101,14 @@ const TaskCompleteSheetInner = ({ task, onClose }: { task: Task; onClose: () => 
           <h3 className="mb-2 text-sm font-medium text-text">Parts used</h3>
           <TaskCompleteParts
             parts={parts}
-            selectableItems={selectableItems}
+            partOptions={partOptions}
+            loadedPartCount={loadedPartCount}
+            fetchNextPage={fetchNextPage}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            isLoading={isLoading}
+            isLoadingError={isLoadingError}
+            isFetchNextPageError={isFetchNextPageError}
             pickerItemId={pickerItemId}
             pickerQty={pickerQty}
             onPickerItemChange={setPickerItemId}

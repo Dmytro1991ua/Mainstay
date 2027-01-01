@@ -24,7 +24,7 @@ export const TASK_FORM_DEFAULTS = {
 };
 
 export const taskFormSchema = z.object({
-  title: z.string().min(1, "Title is required"),
+  title: z.string().trim().min(1, "Title is required"),
   description: z.string().optional(),
   assignedTo: z.string().min(1, "Assignee is required"),
   assetId: z.string(),

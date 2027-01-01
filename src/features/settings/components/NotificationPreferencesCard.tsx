@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Switch } from "@/shared/ui/switch";
 
@@ -9,7 +9,7 @@ import { SettingCard } from "./SettingCard";
 import { SettingRow } from "./SettingRow";
 
 export const NotificationPreferencesCard = () => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
   const isTechnician =
     roles.includes("TECHNICIAN") && !roles.some((r) => r === "ADMIN" || r === "MANAGER");
 
@@ -46,6 +46,7 @@ export const NotificationPreferencesCard = () => {
         visibleConfig.map(({ key, label, description }, i) => (
           <SettingRow key={key} title={label} description={description} border={i > 0}>
             <Switch
+              aria-label={label}
               checked={preferences[key]}
               onCheckedChange={(checked) => update({ [key]: checked })}
             />

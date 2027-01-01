@@ -12,6 +12,9 @@ type SupplierFieldProps = {
   fetchNextPage: () => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
+  isLoading: boolean;
+  isLoadingError: boolean;
+  isFetchNextPageError: boolean;
 };
 
 export const SupplierField = ({
@@ -21,6 +24,9 @@ export const SupplierField = ({
   fetchNextPage,
   hasNextPage,
   isFetchingNextPage,
+  isLoading,
+  isLoadingError,
+  isFetchNextPageError,
 }: SupplierFieldProps) => (
   <FormField id="inv-supplierId" label="Supplier">
     <InfiniteCombobox
@@ -31,6 +37,9 @@ export const SupplierField = ({
       fetchNextPage={fetchNextPage}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
+      isLoading={isLoading}
+      isLoadingError={isLoadingError}
+      isFetchNextPageError={isFetchNextPageError}
       placeholder="Pick a supplier (optional)"
       clearable
     />

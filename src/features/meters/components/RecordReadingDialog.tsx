@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form-field";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 import { formatReading } from "@/shared/utils";
 
 import { getReadingError } from "../validation";
@@ -43,7 +44,8 @@ export const RecordReadingDialog = ({
   };
 
   // The server does not coerce strings, so send a real number.
-  const handleConfirm = () => onConfirm(Number(trimmed));
+  const { isConfirming, confirm } = usePendingConfirm(() => onConfirm(Number(trimmed)));
+  const isBusy = isRecording || isConfirming;
 
   return (
     <Dialog open={target !== null} onOpenChange={(o) => !o && handleClose()}>
@@ -69,7 +71,7 @@ export const RecordReadingDialog = ({
               placeholder={target ? String(target.currentReading) : undefined}
               value={value}
               onChange={setValue}
-              disabled={isRecording}
+              disabled={isBusy}
               error={error}
               hint="Readings can only go up."
             />
@@ -77,12 +79,12 @@ export const RecordReadingDialog = ({
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" onClick={handleClose} disabled={isRecording}>
+            <Button variant="outline" onClick={handleClose} disabled={isBusy}>
               Back
             </Button>
           </DialogClose>
-          <Button onClick={handleConfirm} disabled={!canSubmit || isRecording}>
-            {isRecording ? "Recording…" : "Record reading"}
+          <Button onClick={() => confirm()} disabled={!canSubmit || isBusy}>
+            {isBusy ? "Recording…" : "Record reading"}
           </Button>
         </DialogFooter>
       </DialogContent>

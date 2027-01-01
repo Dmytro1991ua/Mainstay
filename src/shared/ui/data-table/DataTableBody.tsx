@@ -17,6 +17,9 @@ type DataTableBodyProps<TData> = {
 };
 
 const onRowKeyDown = <TData,>(e: KeyboardEvent, row: TData, handler: (row: TData) => void) => {
+  // A key pressed on a control inside the row belongs to that control.
+  if (e.target !== e.currentTarget) return;
+
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     handler(row);
@@ -45,7 +48,9 @@ export const DataTableBody = <TData,>({
           onClick={
             onRowClick
               ? (e) => {
-                  if ((e.target as HTMLElement).closest("[data-stop-row-click]")) return;
+                  // A menu opened from the row lives outside it in the page, yet its clicks reach here.
+                  if (!(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
+                  if (e.target.closest("[data-stop-row-click]")) return;
                   onRowClick(row.original);
                 }
               : undefined

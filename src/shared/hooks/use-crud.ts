@@ -5,6 +5,8 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 
+import { isOutdatedRecordError } from "@/shared/lib/api-error";
+
 export type PaginatedResponse<TItem = unknown> = {
   data: TItem[];
   meta: { page: number; pages: number; total: number; limit: number };
@@ -46,11 +48,16 @@ export const useMutation = <TData, TVariables>(
 ) => {
   const queryClient = useQueryClient();
 
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: [queryKey] });
+    options?.alsoInvalidate?.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+  };
+
   return useRQMutation({
     mutationFn,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [queryKey] });
-      options?.alsoInvalidate?.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+    onSuccess: invalidate,
+    onError: (error) => {
+      if (isOutdatedRecordError(error)) invalidate();
     },
   });
 };

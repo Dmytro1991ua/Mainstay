@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 
 import { useRecurringTaskForm } from "./use-recurring-task-form";
 import { useRecurringTaskQuery } from "./use-recurring-tasks";
@@ -8,7 +8,7 @@ import { useScheduleActions } from "./use-schedule-actions";
 
 export const useRecurringTaskDetail = (scheduleId: string) => {
   const navigate = useNavigate();
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
 
   const canManage = roles.includes("ADMIN") || roles.includes("MANAGER");
   const canDelete = roles.includes("ADMIN");

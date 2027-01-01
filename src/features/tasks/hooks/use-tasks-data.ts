@@ -1,4 +1,5 @@
 import { useAssetsQuery } from "@/features/assets";
+import { useDebounce } from "@/shared/hooks/use-debounce";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import type { FilterConfig, TableUrlState } from "@/shared/ui/data-table";
 
@@ -18,7 +19,8 @@ export const useTasksData = (
   const canDelete = user?.roles.includes("ADMIN") ?? false;
   const isTechnician = !canManage && (user?.roles.includes("TECHNICIAN") ?? false);
 
-  const baseParams = buildTaskParams(tableState);
+  const debouncedSearch = useDebounce(tableState.search, 300);
+  const baseParams = buildTaskParams({ ...tableState, search: debouncedSearch });
   const queryParams = {
     ...baseParams,
     ...(activeTab === "mine" && user?.id ? { assignedTo: user.id } : {}),

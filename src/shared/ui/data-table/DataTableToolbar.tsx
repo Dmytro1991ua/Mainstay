@@ -57,8 +57,8 @@ export const DataTableToolbar = <TData,>({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
+            // Never `disabled`: each new search is a new load, and disabling would drop the focus.
             className="pl-9"
-            disabled={disabled}
           />
         </div>
       )}

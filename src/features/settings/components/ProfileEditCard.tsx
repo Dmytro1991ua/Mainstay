@@ -32,7 +32,8 @@ export const ProfileEditCard = () => {
               label={field.label}
               type={field.type}
               autoComplete={field.autoComplete}
-              value={field.name === "email" ? email : undefined}
+              // Signing out empties the store while this is still on screen.
+              value={field.name === "email" ? (email ?? "") : undefined}
               disabled
             />
           ) : (

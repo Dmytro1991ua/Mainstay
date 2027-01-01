@@ -27,7 +27,15 @@ export const WorkOrderApproveSheet = ({
 }: WorkOrderApproveSheetProps) => {
   const { control, clearErrors } = form;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useUsersList({
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  } = useUsersList({
     activeOnly: true,
   });
 
@@ -59,6 +67,9 @@ export const WorkOrderApproveSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isLoading={isLoading}
+                isLoadingError={isLoadingError}
+                isFetchNextPageError={isFetchNextPageError}
                 placeholder="Leave unassigned"
                 clearable
               />

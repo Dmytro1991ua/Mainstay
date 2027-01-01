@@ -12,8 +12,7 @@ import { useApproveWorkOrderRequest, useRejectWorkOrderRequest } from "./use-wor
 import type { WorkOrderApproveValues } from "../validation";
 
 // The request already left PENDING (e.g. a teammate triaged it first).
-const STALE_STATUS_MESSAGE =
-  "This request was already reviewed. Refresh to see its current status.";
+const STALE_STATUS_MESSAGE = "This request was already reviewed. It now shows its current status.";
 
 export const useWorkOrderTriage = (requestId: string) => {
   const [isApproveOpen, setIsApproveOpen] = useState(false);
@@ -66,12 +65,18 @@ export const useWorkOrderTriage = (requestId: string) => {
       toast.success("Request rejected");
 
       closeReject();
+
+      return true;
     } catch (err) {
       if (getApiErrorStatus(err) === 409) {
         toast.error("Couldn't reject", { description: STALE_STATUS_MESSAGE });
+        // Someone else reviewed it: there is nothing left to reject.
+        closeReject();
       } else {
         toast.error("Failed to reject request", { description: getApiErrorMessage(err) });
       }
+
+      return false;
     }
   };
 

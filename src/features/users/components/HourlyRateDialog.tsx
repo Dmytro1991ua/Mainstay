@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form-field";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 import { formatUserName } from "@/shared/utils";
 
 import type { User } from "../api/users-api";
@@ -38,10 +39,13 @@ export const HourlyRateDialog = ({
     formState: { errors },
   } = form;
 
+  const { isConfirming, confirm } = usePendingConfirm(onSave);
+  const isBusy = isSaving || isConfirming;
+
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        <form onSubmit={onSave} noValidate>
+        <form onSubmit={confirm} noValidate>
           <DialogBody className="flex flex-col items-center gap-3 pb-2 pt-8 text-center">
             <div className="flex size-12 items-center justify-center rounded-full bg-panel-2">
               <DollarSign className="size-5 text-accent" />
@@ -68,12 +72,12 @@ export const HourlyRateDialog = ({
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline" disabled={isSaving}>
+              <Button type="button" variant="outline" disabled={isBusy}>
                 Back
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? "Saving…" : "Save rate"}
+            <Button type="submit" disabled={isBusy}>
+              {isBusy ? "Saving…" : "Save rate"}
             </Button>
           </DialogFooter>
         </form>

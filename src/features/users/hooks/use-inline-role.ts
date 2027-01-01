@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { getApiErrorMessage, isOutdatedRecordError } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { updateUserRoles } from "../api/users-api";
@@ -30,6 +30,8 @@ export const useInlineRole = (userId: string, initialRole: UserRole) => {
       setOptimistic(null);
     } catch (error) {
       setOptimistic(null);
+
+      if (isOutdatedRecordError(error)) queryClient.invalidateQueries({ queryKey: USERS_KEY });
 
       toast.error("Failed to update role", { description: getApiErrorMessage(error) });
     }

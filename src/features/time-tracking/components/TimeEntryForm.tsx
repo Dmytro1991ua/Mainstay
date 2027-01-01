@@ -6,6 +6,7 @@ import { useFormState } from "@/shared/hooks/use-form-state";
 import { Button } from "@/shared/ui/button";
 import { FormField } from "@/shared/ui/form-field";
 import { Input } from "@/shared/ui/input";
+import { usePendingConfirm } from "@/shared/ui/use-pending-confirm";
 
 import { toTotalMinutes } from "../utils";
 import { getTimeEntryDefaults, timeEntryFormSchema, type TimeEntryFormValues } from "../validation";
@@ -36,8 +37,11 @@ export const TimeEntryForm = ({ isSubmitting, onSubmit }: TimeEntryFormProps) =>
     if (saved) reset(getTimeEntryDefaults());
   });
 
+  const { isConfirming, confirm } = usePendingConfirm(save);
+  const isBusy = isSubmitting || isConfirming;
+
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-1">
+    <form onSubmit={confirm} noValidate className="flex flex-col gap-1">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Controller
           name="hours"
@@ -103,12 +107,8 @@ export const TimeEntryForm = ({ isSubmitting, onSubmit }: TimeEntryFormProps) =>
           />
         )}
       />
-      <Button type="submit" size="sm" className="self-end" disabled={isSubmitting}>
-        {isSubmitting ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Plus className="size-3.5" />
-        )}
+      <Button type="submit" size="sm" className="self-end" disabled={isBusy}>
+        {isBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
         Log time
       </Button>
     </form>

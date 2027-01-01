@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { getApiErrorMessage } from "@/shared/lib/api-error";
+import { queryClient } from "@/shared/lib/query-client";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import { toast } from "@/shared/ui/toast";
 
@@ -15,6 +16,7 @@ export const useSignOutAllDevices = () => {
     mutationFn: signOutAllDevices,
     onSuccess: () => {
       clearSession();
+      queryClient.clear();
       navigate({ to: "/login" });
     },
     onError: (error) => {

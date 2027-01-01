@@ -17,6 +17,11 @@ interface AuthState {
   clearSession: () => void;
 }
 
+// Signed-out reads must get the same array every time: a new `[]` per read re-renders forever.
+const NO_ROLES: User["roles"] = [];
+
+export const selectUserRoles = ({ user }: AuthState) => user?.roles ?? NO_ROLES;
+
 /**
  * Access token lives in memory only (never localStorage) — on reload the
  * refresh-token HttpOnly cookie is used to silently mint a new one via

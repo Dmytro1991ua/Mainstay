@@ -1,12 +1,12 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 import { UsersPage } from "@/features/users";
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import { validateTableSearch } from "@/shared/ui/data-table";
 import type { OnSetTableState } from "@/shared/ui/data-table";
 
 const UsersIndexRoute = () => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
   const navigate = Route.useNavigate();
   const tableState = Route.useSearch();
 

@@ -1,15 +1,21 @@
 import { useSuppliersQuery } from "@/features/suppliers";
-import { toComboboxOption } from "@/shared/ui/combobox";
+import { PICKER_PAGE_SIZE, toComboboxOption } from "@/shared/ui/combobox";
 import { getEditState } from "@/shared/utils";
-
-import { SUPPLIER_OPTIONS_PAGE_SIZE } from "../config";
 
 import type { SheetMode } from "../types";
 
 export const useSupplierOptions = (sheetMode: SheetMode | null) => {
   // Only active suppliers can be picked; the server refuses an inactive one.
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSuppliersQuery(
-    { isActive: true, limit: SUPPLIER_OPTIONS_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  } = useSuppliersQuery(
+    { isActive: true, limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
     { enabled: sheetMode !== null },
   );
 
@@ -25,5 +31,14 @@ export const useSupplierOptions = (sheetMode: SheetMode | null) => {
     (supplier) => supplier.name,
   );
 
-  return { options, selectedOption, fetchNextPage, hasNextPage, isFetchingNextPage };
+  return {
+    options,
+    selectedOption,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  };
 };

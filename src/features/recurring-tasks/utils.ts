@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 
 import { formatReading } from "@/shared/utils";
+import { toUpdatedText } from "@/shared/utils/to-updated-text";
 
 import type {
   RecurringTask,
@@ -55,9 +56,10 @@ export const getScheduleNextDueLabel = (schedule: RecurringTask): string | null 
 /** Only time schedules send their interval: a meter schedule's meter and interval are locked. */
 export const toUpdateSchedulePayload = (
   values: RecurringTaskFormValues,
+  previousDescription?: string | null,
 ): UpdateRecurringTaskInput => ({
   title: values.title,
-  description: values.description || undefined,
+  description: toUpdatedText(values.description, previousDescription),
   assignedTo: values.assignedTo || null,
   priority: values.priority,
   category: (values.category as RecurringTaskCategory) || undefined,

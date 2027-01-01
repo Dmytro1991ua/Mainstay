@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ClipboardList, Plus, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { Button } from "@/shared/ui/button";
 import type { OnSetTableState, RowHighlightInfo, TableUrlState } from "@/shared/ui/data-table";
 import { DataTable } from "@/shared/ui/data-table";
@@ -46,8 +47,8 @@ const TaskStartSheetContainer = ({ task, onClose }: { task: Task; onClose: () =>
       await startTask();
       toast.success("Task started");
       onClose();
-    } catch {
-      toast.error("Failed to start task");
+    } catch (error) {
+      toast.error("Failed to start task", { description: getApiErrorMessage(error) });
     }
   };
 

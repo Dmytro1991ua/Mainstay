@@ -2,7 +2,7 @@ import { Controller, useFormState, useWatch } from "react-hook-form";
 
 import { useMetersQuery } from "@/features/meters/hooks/use-meters";
 import { flattenPages } from "@/shared/hooks/use-crud";
-import { InfiniteCombobox } from "@/shared/ui/combobox";
+import { InfiniteCombobox, PICKER_PAGE_SIZE } from "@/shared/ui/combobox";
 import { ControlledDatePicker } from "@/shared/ui/date-picker";
 import { FormField } from "@/shared/ui/form-field";
 import { Input } from "@/shared/ui/input";
@@ -52,8 +52,16 @@ export const ScheduleTriggerFields = ({ form, isAdd, schedule }: ScheduleTrigger
   const meterId = useWatch({ control, name: "meterId" });
   const isMeter = triggerType === "METER";
 
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useMetersQuery(
-    { limit: 50, sortBy: "name", sortOrder: "asc" },
+  const {
+    data,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  } = useMetersQuery(
+    { limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" },
     { enabled: isMeter },
   );
 
@@ -103,6 +111,9 @@ export const ScheduleTriggerFields = ({ form, isAdd, schedule }: ScheduleTrigger
                   fetchNextPage={fetchNextPage}
                   hasNextPage={hasNextPage ?? false}
                   isFetchingNextPage={isFetchingNextPage}
+                  isLoading={isLoading}
+                  isLoadingError={isLoadingError}
+                  isFetchNextPageError={isFetchNextPageError}
                 />
               </FormField>
             )}

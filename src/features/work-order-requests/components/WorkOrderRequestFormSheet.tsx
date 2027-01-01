@@ -3,7 +3,7 @@ import { Controller } from "react-hook-form";
 import { useAssetsQuery } from "@/features/assets";
 import { TASK_CATEGORY_OPTIONS, TASK_PRIORITY_OPTIONS } from "@/features/tasks/config";
 import { cn } from "@/shared/lib/utils";
-import { InfiniteCombobox } from "@/shared/ui/combobox";
+import { InfiniteCombobox, PICKER_PAGE_SIZE } from "@/shared/ui/combobox";
 import { FormField } from "@/shared/ui/form-field";
 import { Select } from "@/shared/ui/select";
 import { FormSheet, FormSheetFooter } from "@/shared/ui/sheet";
@@ -38,7 +38,10 @@ export const WorkOrderRequestFormSheet = ({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useAssetsQuery({ limit: 20, sortBy: "name", sortOrder: "asc" });
+    isLoading,
+    isLoadingError,
+    isFetchNextPageError,
+  } = useAssetsQuery({ limit: PICKER_PAGE_SIZE, sortBy: "name", sortOrder: "asc" });
 
   const assetOptions =
     assetsData?.pages
@@ -112,6 +115,9 @@ export const WorkOrderRequestFormSheet = ({
                 fetchNextPage={fetchNextPage}
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isLoading={isLoading}
+                isLoadingError={isLoadingError}
+                isFetchNextPageError={isFetchNextPageError}
                 placeholder="Link an asset (optional)"
                 clearable
                 renderOption={(opt) => (

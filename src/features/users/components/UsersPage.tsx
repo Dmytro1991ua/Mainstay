@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/shared/stores/auth-store";
+import { selectUserRoles, useAuthStore } from "@/shared/stores/auth-store";
 import { Alert } from "@/shared/ui/alert";
 import type { OnSetTableState, TableUrlState } from "@/shared/ui/data-table";
 import { PageShell } from "@/shared/ui/page-shell";
@@ -11,7 +11,7 @@ type UsersPageProps = {
 };
 
 export const UsersPage = ({ tableState, onSetTableState }: UsersPageProps) => {
-  const roles = useAuthStore((s) => s.user?.roles ?? []);
+  const roles = useAuthStore(selectUserRoles);
 
   const isManagerOnly = roles.includes("MANAGER") && !roles.includes("ADMIN");
 

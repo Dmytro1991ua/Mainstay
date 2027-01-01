@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error";
 import { toast } from "@/shared/ui/toast";
 
 import { useDeleteTask } from "./use-tasks";
@@ -23,8 +24,8 @@ export const useTaskDelete = () => {
         toast.success("Task deleted", { description: `"${title}" was removed.` });
         closeDelete();
       },
-      onError: () => {
-        toast.error("Failed to delete task");
+      onError: (error) => {
+        toast.error("Failed to delete task", { description: getApiErrorMessage(error) });
         closeDelete();
       },
     });

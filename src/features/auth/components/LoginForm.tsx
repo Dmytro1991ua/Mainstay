@@ -29,7 +29,7 @@ export const LoginForm = () => {
           isError ? "mb-4 max-h-20 opacity-100" : "max-h-0 opacity-0",
         )}
       >
-        <Alert variant="error">{getApiErrorMessage(error)}</Alert>
+        {isError ? <Alert variant="error">{getApiErrorMessage(error)}</Alert> : null}
       </div>
       <form onSubmit={onSubmit}>
         <FieldGroup className="gap-3">
